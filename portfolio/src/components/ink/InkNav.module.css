@@ -1,0 +1,174 @@
+.header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 26px 20px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  color: #0b0b0c;
+  animation: fadeDown 1s 1.4s both;
+}
+/* opacity only: animating transform here would trap the fixed menu inside the header */
+@keyframes fadeDown {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+
+/* rolling label (as on d-a-d.gr) */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.2;
+}
+.roll > span {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.roll > span:last-child {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+a:hover .roll > span {
+  transform: translateY(-100%);
+}
+
+.link {
+  position: relative;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 4px 0;
+}
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.contact {
+  margin-left: 8px;
+  background: #0b0b0c;
+  color: #f3f1ec;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 13px 22px;
+  transition: background 0.3s;
+}
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.contact:hover {
+  background: #3a3631;
+}
+.arrow {
+  display: inline-block;
+  padding-left: 10px;
+  border-left: 1px solid rgba(243, 241, 236, 0.3);
+  transition: transform 0.3s;
+}
+.contact:hover .arrow {
+  transform: translateY(2px);
+}
+
+/* mobile */
+.burger {
+  display: none;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  background: #0b0b0c;
+  border: 0;
+  cursor: pointer;
+}
+.burger span {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  height: 1.5px;
+  background: #f3f1ec;
+  transition: transform 0.4s, top 0.4s;
+}
+.burger span:first-child { top: 19px; }
+.burger span:last-child { top: 26px; }
+.isOpen .burger { background: #f3f1ec; }
+.isOpen .burger span { background: #0b0b0c; top: 22.5px; }
+.isOpen .burger span:first-child { transform: rotate(45deg); }
+.isOpen .burger span:last-child { transform: rotate(-45deg); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(24px, 7vw, 64px);
+  pointer-events: none;
+}
+.isOpen .overlay { pointer-events: auto; }
+.defs { position: absolute; width: 0; height: 0; }
+.blot {
+  /* a huge ink circle centred on the menu button, grown from nothing */
+  position: absolute;
+  left: calc(100% - 43px);
+  top: 43px;
+  width: 300vmax;
+  height: 300vmax;
+  translate: -50% -50%;
+  background: #0b0b0c;
+  border-radius: 50%;
+  filter: url(#ink-bleed);
+  transform: scale(0);
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.isOpen .blot { transform: scale(1); }
+.overlay ul { position: relative; list-style: none; }
+.overlay li {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.isOpen .overlay li { opacity: 1; transform: none; }
+.overlay a {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(40px, 11vw, 64px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  color: rgba(243, 241, 236, 0.5);
+  transition: color 0.3s;
+}
+.overlay a:hover { color: #f3f1ec; }
+.overlay .cvItem { display: inline-block; margin-top: 18px; font-family: var(--font-body), system-ui, sans-serif; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #0b0b0c; background: #f3f1ec; padding: 14px 22px; }
+.overlay .cvItem:hover { color: #0b0b0c; background: #fff; }
+
+@media (max-width: 860px) {
+  .nav { display: none; }
+  .burger { display: block; }
+}

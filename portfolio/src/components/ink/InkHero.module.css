@@ -1,0 +1,227 @@
+/*
+ * Depth: each layer moves opposite the pointer by its own amount
+ * (--mx/--my are set from JS, -1..1, smoothed).
+ */
+.hero {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background: #efede8;
+  color: #141210;
+  isolation: isolate;
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 60% 35%, rgba(255, 255, 255, 0.7), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- landscape layers (same canvas so they line up) ---------- */
+.layer {
+  position: absolute;
+  left: 50%;
+  bottom: -13%; /* sits lower so the birds clear the nav bar */
+  width: max(calc(100vw + 120px), 160svh); /* zoomed out, with spare width so parallax never shows an edge */
+  aspect-ratio: 2205 / 1305;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  scale: 1.07;
+  filter: blur(8px);
+  transition: opacity 2s ease, scale 2.8s cubic-bezier(0.2, 0.7, 0.1, 1), filter 2s ease;
+}
+.ready .layer { opacity: 1; scale: 1; filter: none; }
+.fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.far { z-index: 1; translate: calc(var(--mx) * -10px) calc(var(--my) * -6px); transition-delay: 0.1s; }
+.sunLayer { z-index: 1; translate: calc(var(--mx) * -5px) calc(var(--my) * -4px); transition-delay: 0.6s; }
+.birdLayer { z-index: 2; translate: calc(var(--mx) * -20px) calc(var(--my) * -10px); transition-delay: 1s; }
+.near { z-index: 4; translate: calc(var(--mx) * -32px) calc(var(--my) * -14px); transition-delay: 0.35s; }
+
+.sun { position: absolute; left: 69.16%; top: 16.86%; width: 8.53%; opacity: 0.9; }
+.birds {
+  position: absolute;
+  left: 39.18%;
+  top: 22.76%;
+  width: 21.5%;
+  animation: fly 26s ease-in-out infinite alternate;
+}
+@keyframes fly {
+  from { transform: translate(-2%, 0); }
+  50% { transform: translate(6%, -8%); }
+  to { transform: translate(14%, 2%); }
+}
+
+/* ---------- drifting mist ---------- */
+.mist {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 14% 50% at 8% 55%, rgba(244, 242, 238, 0.95), transparent 70%),
+    radial-gradient(ellipse 18% 40% at 30% 45%, rgba(244, 242, 238, 0.85), transparent 70%),
+    radial-gradient(ellipse 16% 55% at 55% 60%, rgba(244, 242, 238, 0.95), transparent 70%),
+    radial-gradient(ellipse 20% 45% at 80% 50%, rgba(244, 242, 238, 0.85), transparent 70%);
+  animation: drift 70s linear infinite;
+}
+.mistA { z-index: 3; top: 42%; height: 30%; opacity: 0.75; }
+.mistB { z-index: 5; bottom: -6%; height: 34%; opacity: 0.9; animation-duration: 48s; animation-direction: reverse; }
+@keyframes drift { to { transform: translateX(-50%); } }
+
+/* ---------- name ---------- */
+.title {
+  position: absolute;
+  z-index: 6;
+  left: clamp(20px, 4.5vw, 72px);
+  bottom: clamp(36px, 7vh, 80px);
+  translate: calc(var(--mx) * -14px) calc(var(--my) * -8px);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 0.6em 0.3em;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #4a453f;
+  opacity: 0;
+}
+.ready .kicker { animation: fade 1.2s 1.9s both; }
+.name {
+  margin: 0;
+  display: flex;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(64px, 10.6vw, 190px);
+  line-height: 0.82;
+  padding-top: 0.14em; /* room under the kicker for the letters' masks */
+  letter-spacing: -0.06em; /* tight caps, as d-a-d.gr sets its wordmark */
+  color: #1e1e1e;
+}
+/* each letter rises out of a mask */
+/* padding/negative margin give ascenders and the i/j dots room inside the mask */
+.char { display: inline-block; overflow: hidden; padding: 0.16em 0.1em 0.12em 0.02em; margin: -0.16em -0.1em -0.12em -0.02em; }
+.char > span { display: inline-block; translate: 0 105%; }
+.stop > span { color: #8a847b; } /* the full stop, softer, like d-a-d.gr */
+.ready .char > span { animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) forwards; animation-delay: inherit; }
+.char { animation-delay: inherit; }
+@keyframes rise { to { translate: 0 0; } }
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- intro ---------- */
+.intro {
+  position: absolute;
+  z-index: 6;
+  right: clamp(20px, 9vw, 150px);
+  top: clamp(112px, 15vh, 150px);
+  max-width: 360px;
+  margin: 0;
+  padding-top: 18px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #3a3631;
+  /* soft paper-coloured halo keeps it readable over the sun and the ridges */
+  text-shadow: 0 0 2px #efede8, 0 0 10px #efede8, 0 0 18px #efede8;
+  translate: calc(var(--mx) * -10px) calc(var(--my) * -6px);
+  opacity: 0;
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 1px;
+  background: #3a3631;
+}
+.ready .intro { animation: fade 1.2s 2.3s both; }
+
+/* ---------- branch (foreground, moves most) ---------- */
+.branchWrap {
+  position: absolute;
+  z-index: 8;
+  left: -40px; /* the branch runs off the image's left edge; keep that edge just past the screen (parallax adds ±30px) */
+  top: clamp(70px, 11vh, 104px); /* starts below the nav bar */
+  width: clamp(300px, 42vw, 660px);
+  translate: calc(var(--mx) * -30px) calc(var(--my) * -18px);
+  opacity: 0;
+  transition: opacity 1.6s 0.8s ease;
+}
+.ready .branchWrap { opacity: 1; }
+.branch {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  transform-origin: 0 30%; /* pivots where it leaves the edge; the sway itself is set from JS */
+}
+.branchImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---------- scroll cue ---------- */
+.scroll {
+  position: absolute;
+  z-index: 9;
+  right: clamp(20px, 3vw, 44px);
+  bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #57524c;
+}
+.scroll span {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(#57524c, transparent);
+  animation: drip 2.2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes drip {
+  0% { scale: 1 0; }
+  50% { scale: 1 1; }
+  100% { scale: 1 1; opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .branchWrap { width: 110vw; left: -11vw; top: 74px; }
+  .kicker { font-size: 10px; letter-spacing: 0.14em; }
+  .name { font-size: 15vw; }
+  .scroll { display: none; }
+  .intro { left: 20px; right: 20px; top: auto; bottom: calc(36px + 15vw + 64px); max-width: none; font-size: 13px; line-height: 1.65; font-weight: 400; text-shadow: 0 0 3px #efede8, 0 0 12px #efede8, 0 0 22px #efede8, 0 0 30px #efede8; }
+  .layer { width: max(calc(150vw + 120px), 160svh); left: 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer, .branchWrap { transition: none; }
+  .kicker { opacity: 1; animation: none !important; }
+  .char > span { translate: 0 0; }
+  .mist, .birds { animation: none; }
+  .intro { opacity: 1; animation: none !important; }
+}
