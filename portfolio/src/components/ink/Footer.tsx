@@ -252,6 +252,18 @@ export default function Footer() {
                   Download CV
                 </a>
               </li>
+              <li className={styles.toTopItem}>
+                {/* the same button as the nav's Download CV: dark, label rolls on hover */}
+                <a href="#top" className={styles.toTop}>
+                  <span className={styles.roll} aria-label="Back to top">
+                    <span aria-hidden>Back to top</span>
+                    <span aria-hidden>Back to top</span>
+                  </span>
+                  <span className={styles.arrow} aria-hidden>
+                    ↑
+                  </span>
+                </a>
+              </li>
             </ul>
           </nav>
         </div>
@@ -259,18 +271,25 @@ export default function Footer() {
         {/* the landscape: falls, boatman, and the plum tree that sways and lets its petals go */}
         <div ref={scene} className={styles.scene} aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.layer} src="/ink/footer-scene.webp" alt="" loading="lazy" />
+          <img
+            className={styles.layer}
+            src="/ink/footer-scene.webp"
+            alt="Ink landscape of a waterfall and pavilion, a boatman on a river below distant mountains, and a scholar under a plum tree"
+            loading="lazy"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={`${styles.layer} ${styles.tree}`} src="/ink/footer-tree.webp" alt="" loading="lazy" />
+          <img
+            className={`${styles.layer} ${styles.tree}`}
+            src="/ink/footer-tree.webp"
+            alt="Ink painting of a flowering plum tree"
+            loading="lazy"
+          />
           <canvas ref={canvas} className={styles.layer} />
         </div>
       </div>
 
       <div className={styles.bottom}>
         <p>© 2026 Rajindu Amithirigala</p>
-        <a href="#" className={styles.toTop}>
-          Back to top ↑
-        </a>
       </div>
     </footer>
   );

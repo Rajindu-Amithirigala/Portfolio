@@ -17,7 +17,7 @@ const TAGS = [
 /* deterministic torn-paper outline, so server and client render the same shape */
 function tornEdge(seed: number) {
   let s = seed * 9301 + 49297;
-  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const pts: string[] = [];
   const top = 6; // a little rounded/torn at the top
   for (let i = 0; i <= 6; i++) pts.push(`${(i / 6) * 100}% ${r() * top}%`);
@@ -52,10 +52,13 @@ export default function HangingBoards() {
     // wind: two slow swells plus an occasional gust that comes and goes
     const gustEnv = (t: number) => Math.max(0, Math.sin(t / 5200)) ** 6;
     const wind = (t: number, k: number) =>
-      0.55 * Math.sin(t / 900 + k * 1.3) + 0.35 * Math.sin(t / 2300 + k) + 1.4 * gustEnv(t) * Math.sin(t / 260 + k * 0.7);
+      0.55 * Math.sin(t / 900 + k * 1.3) +
+      0.35 * Math.sin(t / 2300 + k) +
+      1.4 * gustEnv(t) * Math.sin(t / 260 + k * 0.7);
     // branch angle (radians): gentle sway, bending further in gusts
     const branchAngle = (t: number) =>
-      (1.0 * Math.sin(t / 1500) + 0.5 * Math.sin(t / 650 + 1.2) + 1.1 * gustEnv(t) * Math.sin(t / 320)) * (Math.PI / 180);
+      (1.0 * Math.sin(t / 1500) + 0.5 * Math.sin(t / 650 + 1.2) + 1.1 * gustEnv(t) * Math.sin(t / 320)) *
+      (Math.PI / 180);
 
     let raf = 0;
     let last = performance.now();
@@ -79,10 +82,10 @@ export default function HangingBoards() {
         if (!el || !card) return;
         const len = el.offsetHeight + card.offsetHeight / 2 || 120;
         let acc =
-          -(2600 / len) * Math.sin(s.a + b) // gravity acts in the world, not the branch's frame
-          - 0.9 * s.v // light damping so they keep moving
-          - 1.0 * bAcc // inertia: the tag lags behind the branch
-          + 2.2 * wind(now, i);
+          -(2600 / len) * Math.sin(s.a + b) - // gravity acts in the world, not the branch's frame
+          0.9 * s.v - // light damping so they keep moving
+          1.0 * bAcc + // inertia: the tag lags behind the branch
+          2.2 * wind(now, i);
         // brushing a tag with the cursor pushes it the way the cursor moves
         const r = card.getBoundingClientRect();
         if (p.x > r.left - 12 && p.x < r.right + 12 && p.y > r.top - 12 && p.y < r.bottom + 12) {
@@ -112,7 +115,14 @@ export default function HangingBoards() {
             refs.current[i] = el;
           }}
           className={styles.hanger}
-          style={{ left: `${t.x}%`, top: `${t.y}%`, "--len": `${t.len}cqw`, animationDelay: `${1.6 + i * 0.12}s` } as React.CSSProperties}
+          style={
+            {
+              left: `${t.x}%`,
+              top: `${t.y}%`,
+              "--len": `${t.len}cqw`,
+              animationDelay: `${1.6 + i * 0.12}s`,
+            } as React.CSSProperties
+          }
         >
           <span className={styles.string} />
           <a

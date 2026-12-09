@@ -56,7 +56,9 @@ export default function About() {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const sec = section.current, pan = panel.current, cv = canvas.current;
+    const sec = section.current,
+      pan = panel.current,
+      cv = canvas.current;
     if (!sec || !pan || !cv) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = cv.getContext("2d");
@@ -96,7 +98,8 @@ export default function About() {
 
     const pending = { w: 0, h: 0 };
     const build = () => {
-      const c = cv.getBoundingClientRect(), p = pan.getBoundingClientRect();
+      const c = cv.getBoundingClientRect(),
+        p = pan.getBoundingClientRect();
       const key = `${Math.round(c.width)}x${Math.round(c.height)}`;
       if (!c.width || !c.height || key === lastKey) return;
       lastKey = key;
@@ -166,10 +169,18 @@ export default function About() {
         <div className={styles.flower} aria-hidden data-bloom-source="">
           <span className={styles.flowerSway}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ink/flower.webp" alt="" className={styles.flowerFull} />
+            <img
+              src="/ink/flower.webp"
+              alt="Ink drawing of spider lilies in bloom"
+              className={styles.flowerFull}
+            />
             {/* the same drawing without its lowest bloom, shown once that bloom falls (Education) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ink/flower-bare.webp" alt="" className={styles.flowerBare} />
+            <img
+              src="/ink/flower-bare.webp"
+              alt="Ink drawing of bare spider lily stems"
+              className={styles.flowerBare}
+            />
           </span>
         </div>
         <h2 className={styles.heading}>
@@ -182,14 +193,14 @@ export default function About() {
         </h2>
         <span className={styles.rule} aria-hidden />
         <p className={styles.text}>
-          I&apos;m a second-year Software Engineering student at the University of Westminster (IIT) in Colombo.
-          Most of what I know I learned by building: ideas that start as a &ldquo;what if&rdquo; and turn into
-          projects of their own, somewhere between the web, machine learning and security.
+          I&apos;m a second-year Software Engineering student at the University of Westminster (IIT) in Colombo. Most of
+          what I know I learned by building: ideas that start as a &ldquo;what if&rdquo; and turn into projects of their
+          own, somewhere between the web, machine learning and security.
         </p>
         <p className={`${styles.text} ${styles.textMore}`}>
-          Away from the editor, I help run student clubs and the events they put on, and I spend my weekends on a
-          sports field. Both have taught me what good software needs too: a plan, a team you can rely on, and the
-          stubbornness to keep going when it gets hard.
+          Away from the editor, I help run student clubs and the events they put on, and I spend my weekends on a sports
+          field. Both have taught me what good software needs too: a plan, a team you can rely on, and the stubbornness
+          to keep going when it gets hard.
         </p>
       </div>
     </section>

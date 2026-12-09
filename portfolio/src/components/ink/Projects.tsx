@@ -514,9 +514,9 @@ export default function Projects() {
             <path d="M236 98C280 40 340-14 420-58L414-48C346-2 290 54 250 106Z" />
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.birdPerch} src="/ink/bird-perch.webp" alt="" />
+          <img className={styles.birdPerch} src="/ink/bird-perch.webp" alt="Ink painting of a small bird perched" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.birdFly} src="/ink/bird-fly.webp" alt="" />
+          <img className={styles.birdFly} src="/ink/bird-fly.webp" alt="Ink painting of a small bird in flight" />
           <svg className={`${styles.wing} ${styles.wingNear}`} viewBox="0 0 584 444">
             <path d="M232 96C262 34 334-46 440-104C408-40 356 24 296 96Z" />
             <path d="M244 102C306 42 386-14 482-48L474-36C392 4 320 64 258 110Z" />
@@ -584,11 +584,11 @@ export default function Projects() {
                 <div className={styles.media}>
                   <figure className={styles.laptop}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/ink/laptop-sketch.webp" alt="" />
+                    <img src="/ink/laptop-sketch.webp" alt="Pencil sketch of a laptop" />
                     <div className={styles.screen}>
                       {p.shot ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img className={styles.shot} src={p.shot} alt={`${p.title} screenshot`} />
+                        <img className={styles.shot} src={p.shot} alt={`Screenshot of ${p.title}`} />
                       ) : (
                         <span className={styles.screenName} aria-hidden>
                           {p.title}

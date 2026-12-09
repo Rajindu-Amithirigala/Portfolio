@@ -40,13 +40,6 @@
   justify-content: center;
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #5f5a54;
-}
 .heading {
   margin: 0.5em 0 0;
   font-family: var(--font-display), system-ui, sans-serif;
@@ -119,7 +112,6 @@
 }
 
 /* text rises in once the paint has spread under it */
-.eyebrow,
 .heading,
 .text {
   opacity: 0;
@@ -128,7 +120,6 @@
 }
 .rule { scale: 0 1; transition: scale 0.35s ease; }
 /* transitions only on the way in, so a reset (off screen) is instant */
-.shown .eyebrow,
 .shown .heading,
 .shown .text {
   opacity: 1;
@@ -136,7 +127,6 @@
   transition: opacity 1.1s ease, translate 1.3s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 .shown .rule { scale: 1 1; transition: scale 1.4s cubic-bezier(0.6, 0, 0.2, 1) 1.4s; }
-.shown .eyebrow { transition-delay: 0.9s; }
 .shown .heading { transition-delay: 1.05s; }
 .shown .text { transition-delay: 1.6s; }
 .textMore { margin-top: 1.1em; }
@@ -207,7 +197,7 @@
   65% { transform: rotate(-0.3deg) skewX(0.2deg); }
   100% { transform: rotate(1.3deg) skewX(-0.3deg); }
 }
-.eyebrow, .heading, .rule, .text { position: relative; z-index: 1; }
+.heading, .rule, .text { position: relative; z-index: 1; }
 
 @media (max-width: 760px) {
   /* on phones the flower drops below the text, right-aligned, instead of beside it */
@@ -218,6 +208,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shown .eyebrow, .shown .heading, .shown .text, .shown .rule, .shown .flower, .shown .portrait img, .shown .portrait::after { transition: none; }
+  .shown .heading, .shown .text, .shown .rule, .shown .flower, .shown .portrait img, .shown .portrait::after { transition: none; }
   .flowerSway { animation: none; }
 }

@@ -166,39 +166,9 @@
   pointer-events: none;
 }
 
-/* ---------- scroll cue ---------- */
-.scroll {
-  position: absolute;
-  z-index: 9;
-  right: clamp(20px, 3vw, 44px);
-  bottom: 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #57524c;
-}
-.scroll span {
-  width: 1px;
-  height: 36px;
-  background: linear-gradient(#57524c, transparent);
-  animation: drip 2.2s ease-in-out infinite;
-  transform-origin: top;
-}
-@keyframes drip {
-  0% { scale: 1 0; }
-  50% { scale: 1 1; }
-  100% { scale: 1 1; opacity: 0; }
-}
-
 @media (max-width: 760px) {
   .branchWrap { width: 110vw; left: -11vw; top: 74px; }
   .name { font-size: 15vw; }
-  .scroll { display: none; }
   .layer { width: max(calc(150vw + 120px), 160svh); left: 40%; }
 }
 

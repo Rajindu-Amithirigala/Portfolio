@@ -72,7 +72,9 @@ export default function Education() {
 
   // the bloom falls from the about flower to the pond as the section scrolls in
   useEffect(() => {
-    const sec = section.current, pd = pond.current, fl = faller.current;
+    const sec = section.current,
+      pd = pond.current,
+      fl = faller.current;
     if (!sec || !pd || !fl) return;
     const html = document.documentElement;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -104,8 +106,12 @@ export default function Education() {
 
       const a = src.getBoundingClientRect();
       const b = pd.getBoundingClientRect();
-      const sx = a.left + a.width * BLOOM.cx, sy = a.top + a.height * BLOOM.cy, sw = a.width * BLOOM.w;
-      const ex = b.left + b.width * POND.cx, ey = b.top + b.height * POND.cy, ew = b.width * POND.w;
+      const sx = a.left + a.width * BLOOM.cx,
+        sy = a.top + a.height * BLOOM.cy,
+        sw = a.width * BLOOM.w;
+      const ex = b.left + b.width * POND.cx,
+        ey = b.top + b.height * POND.cy,
+        ew = b.width * POND.w;
       const e = smooth(f);
       // drifts side to side and turns as it falls, settling straight onto the water
       const drift = Math.sin(f * Math.PI * 2.2) * Math.min(70, window.innerWidth * 0.05) * (1 - f);
@@ -168,9 +174,9 @@ export default function Education() {
               </g>
             </svg>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ink/bloom.webp" alt="" className={styles.reflection} />
+            <img src="/ink/bloom.webp" alt="Ink painting of a single blossom" className={styles.reflection} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ink/bloom.webp" alt="" className={styles.floating} />
+            <img src="/ink/bloom.webp" alt="Ink painting of a single blossom" className={styles.floating} />
           </div>
         </div>
 
@@ -200,7 +206,13 @@ export default function Education() {
 
       {/* the bloom on its way down (fixed, moved from the scroll handler) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={faller} src="/ink/bloom.webp" alt="" className={styles.faller} aria-hidden />
+      <img
+        ref={faller}
+        src="/ink/bloom.webp"
+        alt="Ink painting of a single blossom"
+        className={styles.faller}
+        aria-hidden
+      />
     </section>
   );
 }

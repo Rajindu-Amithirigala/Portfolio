@@ -7,10 +7,27 @@ import { inkCanvas } from "./inkPainting";
 const GROUPS: { label: string; items: string[] }[] = [
   { label: "Languages", items: ["Python", "Java", "JavaScript", "TypeScript", "SQL", "HTML / CSS", "Bash"] },
   { label: "Web", items: ["React", "Next.js", "Vite", "Framer Motion", "Node.js", "Spring Boot", "REST APIs"] },
-  { label: "Data & ML", items: ["Pandas", "NumPy", "scikit-learn", "XGBoost", "Matplotlib", "Jupyter", "Colab"] },
+  {
+    label: "Data & ML",
+    items: ["Pandas", "NumPy", "scikit-learn", "Ensemble models", "Matplotlib", "Jupyter", "Colab"],
+  },
   { label: "Vision & desktop", items: ["OpenCV", "MediaPipe", "Tkinter"] },
   { label: "Databases", items: ["MySQL", "MariaDB"] },
-  { label: "Tools", items: ["Git", "GitHub", "Linux", "Visual Studio", "Figma", "Photoshop"] },
+  {
+    label: "Tools",
+    items: [
+      "Git",
+      "GitHub",
+      "Docker",
+      "Kubernetes",
+      "Kali Linux",
+      "Visual Studio",
+      "IntelliJ IDEA",
+      "PyCharm",
+      "Figma",
+      "Photoshop",
+    ],
+  },
   { label: "Ways of working", items: ["Agile", "AI-assisted development"] },
 ];
 
@@ -31,7 +48,9 @@ export default function Skills() {
   const painting = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const sec = section.current, el = scroll.current, cv = painting.current;
+    const sec = section.current,
+      el = scroll.current,
+      cv = painting.current;
     if (!sec || !el || !cv) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -76,7 +95,9 @@ export default function Skills() {
       <div className={styles.pin}>
         <div className={styles.lead}>
           <p className={styles.eyebrow}>Skills</p>
-          <h2 id="skills-title" className={styles.title}>Tools of the trade</h2>
+          <h2 id="skills-title" className={styles.title}>
+            Tools of the trade
+          </h2>
           <p className={styles.intro}>
             What I reach for when an idea needs building, from data pipelines and models to the web. Off the screen:
             leading a team, talking to people, and keeping a lot of things moving at once.
@@ -97,7 +118,11 @@ export default function Skills() {
                         {/* the dot stays with the word before it, so a line never starts with one */}
                         <span className={styles.item}>
                           {it}
-                          {i < g.items.length - 1 && <span className={styles.dot} aria-hidden>·</span>}
+                          {i < g.items.length - 1 && (
+                            <span className={styles.dot} aria-hidden>
+                              ·
+                            </span>
+                          )}
                         </span>
                         {i < g.items.length - 1 && " "}
                       </span>

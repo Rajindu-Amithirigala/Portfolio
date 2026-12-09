@@ -65,20 +65,20 @@ export default function InkHero() {
       {/* landscape, split into depth layers from the one painting */}
       <div className={`${styles.layer} ${styles.far}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ink/far.webp" alt="" className={styles.fill} />
+        <img src="/ink/far.webp" alt="Ink wash of distant misty mountains" className={styles.fill} />
       </div>
       <div className={`${styles.layer} ${styles.sunLayer}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ink/sun.webp" alt="" className={styles.sun} />
+        <img src="/ink/sun.webp" alt="A pale ink sun" className={styles.sun} />
       </div>
       <div className={`${styles.layer} ${styles.birdLayer}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ink/birds.webp" alt="" className={styles.birds} />
+        <img src="/ink/birds.webp" alt="A flock of birds painted in ink" className={styles.birds} />
       </div>
       <div className={`${styles.mist} ${styles.mistA}`} aria-hidden />
       <div className={`${styles.layer} ${styles.near}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ink/near.webp" alt="" className={styles.fill} />
+        <img src="/ink/near.webp" alt="Ink wash of dark mountains in the mist" className={styles.fill} />
       </div>
       <div className={`${styles.mist} ${styles.mistB}`} aria-hidden />
 
@@ -95,16 +95,12 @@ export default function InkHero() {
       <div className={styles.branchWrap}>
         <div className={styles.branch}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ink/branch.webp" alt="" className={styles.branchImg} />
+          <img src="/ink/branch.webp" alt="Ink painting of a cherry blossom branch" className={styles.branchImg} />
           <HangingBoards />
         </div>
       </div>
 
       <Petals />
-
-      <a href="#about" className={styles.scroll}>
-        Scroll <span />
-      </a>
     </section>
   );
 }

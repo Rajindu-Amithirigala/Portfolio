@@ -63,7 +63,8 @@ export default function Petals() {
         if (p.y > H + 30) Object.assign(ps[i], spawn(false));
         const fade = Math.min(1, Math.max(0, (H - p.y) / 160));
         els[i].style.opacity = String(0.9 * fade);
-        els[i].style.transform = `translate3d(${x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(1)}deg) rotateX(${(Math.sin(p.ph * 1.7) * 60).toFixed(1)}deg) scale(${p.s})`;
+        els[i].style.transform =
+          `translate3d(${x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(1)}deg) rotateX(${(Math.sin(p.ph * 1.7) * 60).toFixed(1)}deg) scale(${p.s})`;
       });
       raf = requestAnimationFrame(loop);
     };

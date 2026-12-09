@@ -41,7 +41,6 @@ export default function SmoothScroll() {
       autoRaf: true,
       lerp: 0.11, // lower = heavier glide
       wheelMultiplier: 0.95,
-      anchors: true, // #about etc. glide too
       virtualScroll: (data) => {
         const k = drag();
         data.deltaY *= k;
@@ -49,7 +48,27 @@ export default function SmoothScroll() {
         return true;
       },
     });
-    return () => lenis.destroy();
+
+    // in-page links (#about, #top...) glide there slowly instead of rushing: an
+    // ease-in-out whose length grows with the distance, from ~1.4s up to ~3.4s
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href^='#']");
+      if (!a) return;
+      const hash = a.getAttribute("href") ?? "";
+      const target = hash === "#" || hash === "#top" ? 0 : document.querySelector<HTMLElement>(hash);
+      if (target === null) return;
+      e.preventDefault();
+      const y = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY;
+      const screens = Math.abs(y - window.scrollY) / window.innerHeight;
+      lenis.scrollTo(target, { duration: Math.min(3.4, 1.4 + screens * 0.12), easing: ease, force: true });
+    };
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("click", onClick);
+      lenis.destroy();
+    };
   }, []);
   return null;
 }

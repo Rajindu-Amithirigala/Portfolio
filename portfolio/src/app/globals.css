@@ -1,27 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
   /* display face, as on d-a-d.gr (loaded via @fontsource in layout.tsx) */
   --font-display: "Sporting Grotesque";
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: #efede8; /* the paper every section sits on */
-  color: var(--foreground);
+  color: #1e1e1e;
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
 }
