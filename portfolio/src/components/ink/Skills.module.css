@@ -77,14 +77,14 @@
 
 .sheet {
   position: absolute;
-  inset: 11% 15%; /* a clear margin of paper all round */
+  inset: 8.5% 15% 9%; /* a clear margin of paper all round */
   margin: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between; /* groups spread down the whole sheet */
   gap: 2.1cqh;
-  font-size: 1.6cqh;
-  line-height: 1.65;
+  font-size: 1.8cqh;
+  line-height: 1.8;
 }
 .group { margin: 0; }
 .group dt {
@@ -94,15 +94,18 @@
   color: #6d6760;
 }
 .group dd {
-  margin: 0.45em 0 0;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 1.18em;
-  letter-spacing: -0.01em;
-  color: #1e1e1e;
+  margin: 0.7em 0 0;
+  /* the body face at a regular weight: the display face only comes in one
+     weight, which read too heavy for a list this long */
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 500; /* medium: a touch of weight without shouting */
+  font-size: 1.2em;
+  letter-spacing: 0;
+  color: #2a2724;
   text-wrap: pretty;
 }
 .item { white-space: nowrap; }
-.dot { margin-left: 0.38em; color: #9a948c; font-family: var(--font-body), system-ui, sans-serif; font-weight: 700; }
+.dot { margin: 0 0.24em 0 0.3em; color: #a8a29a; font-weight: 700; }
 
 /* ---------- rollers ---------- */
 .roller {
@@ -151,7 +154,7 @@
     --h: min(64svh, calc(84vw * 1286 / 792));
     margin-right: 0;
   }
-  .sheet { inset: 10% 13%; font-size: 1.75cqh; gap: 2cqh; }
+  .sheet { inset: 8% 13%; font-size: 1.9cqh; gap: 2cqh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
