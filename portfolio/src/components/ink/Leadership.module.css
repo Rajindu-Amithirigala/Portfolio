@@ -1,4 +1,5 @@
-/* Leadership: a pinned heading on the left, a self-drawing brush line of roles on the right. */
+/* Leadership: a pinned heading on the left, with a hanging drawing beside it;
+   a self-drawing brush line of roles on the right. */
 .leadership {
   position: relative;
   z-index: 1;
@@ -6,16 +7,36 @@
   color: #1e1e1e;
 }
 .inner {
-  max-width: 76rem;
+  /* --art-h: the drawing's height; its column is narrower than the drawing,
+     whose empty sides spill into the gaps */
+  --art-h: min(78svh, 46rem);
+  --art-w: calc(var(--art-h) * 480 / 852);
+  max-width: 90rem;
   margin: 0 auto;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(2.5rem, 7vw, 7rem);
+  grid-template-columns: calc(var(--art-w) * 0.58) minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2.5rem, 5vw, 5.5rem);
   align-items: start;
 }
 
 /* ---------- the pinned side ---------- */
+/* ---------- the drawing (blossom-ink/red.webp, 480×852), pinned like a hanging scroll ---------- */
+.art {
+  position: sticky;
+  top: clamp(3rem, 10vh, 6rem);
+  height: var(--art-h);
+  pointer-events: none;
+}
+.art canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--art-w);
+  height: 100%;
+  translate: -50% 0;
+}
+
 .head {
   position: sticky;
   top: clamp(5rem, 16vh, 9rem);
@@ -57,11 +78,14 @@
   border-bottom: 1px solid rgba(42, 39, 36, 0.25);
 }
 .stat dt {
+  text-align: right; /* a wrapped label still hugs the right edge */
+  text-wrap: balance;
   font-size: 13px;
   letter-spacing: 0.04em;
   color: #5f5a54;
 }
 .stat dd {
+  flex: none;
   margin: 0;
   order: -1;
   font-family: var(--font-display), system-ui, sans-serif;
@@ -105,30 +129,38 @@
 }
 .item { position: relative; }
 
-/* a small stamp on the line, like a seal on a scroll */
-.seal {
+/* a little paper lantern hung on the line; it drops in and sways */
+.lantern {
   position: absolute;
   left: calc(-1 * clamp(3rem, 5vw, 4.5rem) + 1.125rem);
-  top: 0.15rem;
+  top: -0.6rem;
+  width: 2rem;
   translate: -50% 0;
-  display: grid;
-  place-items: center;
-  min-width: 2.1rem;
-  height: 2.1rem;
-  padding: 0 0.3rem;
-  border: 1.5px solid #9e3226;
-  border-radius: 3px;
-  background: #efede8;
-  color: #9e3226;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  rotate: -4deg;
-  scale: 0.4;
+  transform-origin: 50% 0; /* swings from its cord */
   opacity: 0;
+  scale: 1 0.3;
   transition: scale 0.25s ease, opacity 0.25s ease;
 }
-.item:nth-child(even) .seal { rotate: 3deg; }
+.lantern svg { display: block; width: 100%; overflow: visible; }
+.lanternCord, .lanternHook { fill: none; stroke: #1e1c1a; stroke-width: 0.9; stroke-linecap: round; }
+.lanternCap, .lanternBead { fill: #1e1c1a; }
+.lanternRib { fill: none; stroke: #6e1f15; stroke-width: 0.5; opacity: 0.55; }
+.lanternBand { fill: none; stroke: #6e1f15; stroke-width: 0.45; opacity: 0.35; }
+.lanternEdge { fill: none; stroke: #5e1a12; stroke-width: 0.7; opacity: 0.7; }
+.lanternTassel { fill: none; stroke: #1e1c1a; stroke-width: 1; stroke-linecap: round; }
+/* the light inside: off until the lantern lands, then it warms up and flickers */
+.lanternGlow { opacity: 0; mix-blend-mode: screen; transition: opacity 0.25s ease; }
+@keyframes flicker {
+  0%, 100% { opacity: 0.55; }
+  22% { opacity: 0.45; }
+  41% { opacity: 0.6; }
+  63% { opacity: 0.48; }
+  80% { opacity: 0.57; }
+}
+@keyframes sway {
+  from { rotate: -4deg; }
+  to { rotate: 4deg; }
+}
 
 .when, .role, .org, .note {
   opacity: 0;
@@ -164,12 +196,37 @@
   color: #3a3631;
 }
 
-/* the line reaches it: stamp, then the words */
-.on .seal {
+/* the line reaches it: the lantern drops onto it, then the words */
+.on .lantern {
   scale: 1;
   opacity: 1;
-  transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s ease;
+  transition: scale 0.6s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s ease;
+  animation: sway 3.2s ease-in-out 0.6s infinite alternate;
 }
+.on:nth-child(even) .lantern { animation-delay: 1.4s; animation-duration: 3.8s; }
+.on .lanternGlow {
+  opacity: 0.55;
+  transition: opacity 1.1s ease 0.45s; /* lights once it has dropped onto the line */
+  animation: flicker 2.6s ease-in-out 1.6s infinite;
+}
+.on:nth-child(even) .lanternGlow { animation-duration: 3.1s; }
+/* a soft halo on the page around a lit lantern */
+.lantern::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 39%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 170, 80, 0.13), rgba(242, 106, 46, 0.04) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.on .lantern::after { opacity: 1; transition: opacity 1.4s ease 0.5s; }
 .on .when, .on .role, .on .org, .on .note {
   opacity: 1;
   translate: 0 0;
@@ -180,11 +237,16 @@
 .on .org { transition-delay: 0.28s; }
 .on .note { transition-delay: 0.36s; }
 
+/* not enough width for three columns: the drawing steps out */
+@media (max-width: 1100px) {
+  .inner { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .art { display: none; }
+}
 @media (max-width: 900px) {
   .inner { grid-template-columns: 1fr; }
   .head { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seal, .when, .role, .org, .note { transition: none !important; }
+  .lantern, .lantern::after, .lanternGlow, .when, .role, .org, .note { transition: none !important; animation: none !important; }
 }

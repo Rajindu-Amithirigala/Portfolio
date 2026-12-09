@@ -1,0 +1,148 @@
+/* Footer: link columns over a wide ink landscape, with a small bottom row laid over its foot. */
+.footer {
+  position: relative;
+  z-index: 1;
+  /* room above the landscape for the part of the text that rises past its top */
+  padding-top: max(5rem, calc(22rem - 17vw));
+  /* the lighter sheet of the project cards, easing in from the page's paper */
+  background: linear-gradient(to bottom, #efede8 0, #f8f7f4 clamp(7rem, 20vh, 12rem));
+  color: #1e1e1e;
+  overflow: hidden;
+}
+
+/* ---------- the columns ---------- */
+.stage { position: relative; }
+/* spread across the pale sky of the landscape, keeping off the dark ink: the
+   name over the misty edge of the falls, the columns either side of the
+   boatman's bare tree (~54% across), all ending above his pole. Columns are
+   shares of the landscape's width; the empty ones are the gaps. */
+.top {
+  position: absolute;
+  z-index: 1;
+  left: 22%;
+  right: 22.5%;
+  bottom: 45%;
+  display: grid;
+  grid-template-columns: 19fr 2.5fr 9fr 4fr 12fr 2fr 7fr;
+  align-items: start;
+}
+.brand { grid-column: 1; }
+.top > nav:nth-of-type(1) { grid-column: 3; }
+.top > nav:nth-of-type(2) { grid-column: 5; }
+.top > nav:nth-of-type(3) { grid-column: 7; }
+.name {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(22px, 1.8vw, 28px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.tagline {
+  max-width: 19rem;
+  margin: 0.8rem 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #3a3631;
+}
+.contact {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  font-size: 14px;
+  color: #3a3631;
+}
+.colTitle {
+  margin: 0 0 1.1rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5f5a54;
+}
+.col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+  font-size: 15px;
+}
+.footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.footer a:hover { color: #9e3226; }
+.contact a { white-space: nowrap; font-size: clamp(12.5px, 1vw, 14px); }
+
+/* ---------- the landscape (2400×780) ---------- */
+.scene {
+  position: relative;
+  /* full width; on narrow screens it keeps a minimum size and shows its middle */
+  width: max(100%, 980px);
+  left: 50%;
+  translate: -50% 0;
+  aspect-ratio: 2400 / 780;
+  pointer-events: none;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+/* the plum tree sways from where its trunk meets the bank */
+.tree {
+  transform-origin: 98.8% 62.4%;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from { rotate: -0.35deg; }
+  to { rotate: 0.4deg; }
+}
+
+/* ---------- bottom row, laid over the foot of the water ---------- */
+.bottom {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(1rem, 2.5vw, 1.75rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #3a3631;
+}
+.bottom p { margin: 0; }
+
+/* too narrow for the gap in the sky: the text goes above the landscape */
+@media (max-width: 1000px) {
+  .footer { padding-top: clamp(5rem, 14vh, 9rem); }
+  .top {
+    position: static;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+  .brand { grid-column: 1 / -1; }
+  .top > nav:nth-of-type(n) { grid-column: auto; }
+  .scene { margin-top: 1rem; }
+}
+@media (max-width: 560px) {
+  .top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree { animation: none; }
+}

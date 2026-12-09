@@ -584,7 +584,7 @@ export default function Projects() {
                 <div className={styles.media}>
                   <figure className={styles.laptop}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/ink/laptop.webp" alt="" />
+                    <img src="/ink/laptop-sketch.webp" alt="" />
                     <div className={styles.screen}>
                       {p.shot ? (
                         // eslint-disable-next-line @next/next/no-img-element

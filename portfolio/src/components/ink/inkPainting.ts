@@ -39,9 +39,10 @@ async function loadPainting(src: string): Promise<Painting | null> {
 /**
  * Loads a painting into a canvas. Call draw(t) with the drawing progress
  * (0 = blank, about 1 = finished); it is cheap to call often, as it only
- * repaints when t has moved. dispose() stops a load still in flight.
+ * repaints when t has moved. dispose() stops a load still in flight. color
+ * defaults to the ink; pass another for a coloured layer (the vermilion cords).
  */
-export function inkCanvas(cv: HTMLCanvasElement, src: string) {
+export function inkCanvas(cv: HTMLCanvasElement, src: string, color: [number, number, number] = INK) {
   const ctx = cv.getContext("2d");
   let pic: Painting | null = null;
   let out: ImageData | null = null;
@@ -73,9 +74,9 @@ export function inkCanvas(cv: HTMLCanvasElement, src: string) {
     cv.height = p.h;
     out = ctx.createImageData(p.w, p.h);
     for (let i = 0; i < p.w * p.h; i++) {
-      out.data[i * 4] = INK[0];
-      out.data[i * 4 + 1] = INK[1];
-      out.data[i * 4 + 2] = INK[2];
+      out.data[i * 4] = color[0];
+      out.data[i * 4 + 1] = color[1];
+      out.data[i * 4 + 2] = color[2];
     }
     paint();
   });

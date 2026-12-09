@@ -6,6 +6,7 @@ import Education from "@/components/ink/Education";
 import Skills from "@/components/ink/Skills";
 import Projects from "@/components/ink/Projects";
 import Leadership from "@/components/ink/Leadership";
+import Footer from "@/components/ink/Footer";
 import SmoothScroll from "@/components/ink/SmoothScroll";
 
 export default function Home() {
@@ -23,6 +24,7 @@ export default function Home() {
         <Projects />
         <Leadership />
       </main>
+      <Footer />
     </>
   );
 }

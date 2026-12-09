@@ -146,12 +146,34 @@
   --cta-h: 3.5rem; /* the link row under the middle rule */
   position: relative;
   z-index: 1;
-  background: #efede8;
+  background: #f8f7f4; /* a lighter sheet than the page, as on d-a-d.gr */
 }
+/* pencil strokes here and there along the edges, as if the frame was gone over
+   again by hand; under the content (the card is its own stacking context) */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.85;
+  background:
+    url("/ink/pencil-h1.svg") left 16% top 3px no-repeat,
+    url("/ink/pencil-h3.svg") right 10% top 15px no-repeat,
+    url("/ink/pencil-h2.svg") left 52% bottom 2px no-repeat,
+    url("/ink/pencil-h3.svg") left 8% bottom 14px no-repeat,
+    url("/ink/pencil-h1.svg") right 6% bottom 12px no-repeat,
+    url("/ink/pencil-v1.svg") left 3px top 28% no-repeat,
+    url("/ink/pencil-v3.svg") left 15px bottom 16% no-repeat,
+    url("/ink/pencil-v2.svg") right 2px top 10% no-repeat,
+    url("/ink/pencil-v1.svg") right 14px bottom 34% no-repeat;
+}
+.fromRight .card::before { scale: -1 1; } /* so neighbouring cards aren't twins */
 .body { padding: clamp(1.75rem, 3vw, 2.5rem); }
 
 /* the project on a laptop, in its own ruled panel above the words (as the
-   pictures sit in the boxes on d-a-d.gr). The screen is where laptop.webp's is. */
+   pictures sit in the boxes on d-a-d.gr). The screen is where laptop-sketch.webp's is;
+   the drawing sits over the shot so its bezel lines frame it. */
 .media {
   position: relative;
   padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.2vw, 1.75rem);
@@ -160,15 +182,16 @@
 .laptop {
   position: relative;
   margin: 0;
-  aspect-ratio: 596 / 406;
+  aspect-ratio: 1040 / 888;
 }
-.laptop > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.laptop > img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .screen {
   position: absolute;
-  left: 8.22%;
-  top: 4.43%;
-  width: 83.73%;
-  height: 73.65%;
+  left: 14.81%;
+  top: 8.78%;
+  width: 72.31%;
+  height: 49.32%;
+  border-radius: 2px;
   overflow: hidden;
   display: grid;
   place-items: center;
