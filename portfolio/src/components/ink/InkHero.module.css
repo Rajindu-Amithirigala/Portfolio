@@ -93,6 +93,22 @@
   line-height: 0.82;
   letter-spacing: -0.06em; /* tight caps, as d-a-d.gr sets its wordmark */
   color: #1e1e1e;
+  mix-blend-mode: multiply; /* ink on the paper: the painting shows through it */
+}
+/* the letters are brushed, not printed: dry-brush ink inside them, softened
+   edges, and a mist that thins them out towards the bottom. The padding lets
+   the ink reach the glyph tops, which rise above the tight line box. */
+.nameInk {
+  display: inline-block;
+  padding: 0.12em 0.04em 0.06em;
+  margin: -0.12em -0.04em -0.06em;
+  color: transparent;
+  background: url("/ink/name-ink.webp") center / cover;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: blur(0.4px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 25%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0.12) 80%, transparent 97%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 25%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0.12) 80%, transparent 97%);
 }
 
 /* the name fades in along a diagonal, top-left to bottom-right: a wide,

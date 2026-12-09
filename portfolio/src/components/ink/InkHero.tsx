@@ -58,7 +58,6 @@ export default function InkHero() {
     };
   }, []);
 
-
   return (
     <section ref={hero} id="top" className={`${styles.hero} ${ready ? styles.ready : ""}`}>
       <div className={styles.paper} aria-hidden />
@@ -86,7 +85,9 @@ export default function InkHero() {
       {/* name, bottom-left over the open mist */}
       <div className={styles.title}>
         <h1 className={styles.name} aria-label="Rajindu Amithirigala">
-          <span aria-hidden>RAJINDU</span>
+          <span className={styles.nameInk} aria-hidden>
+            RAJINDU
+          </span>
         </h1>
       </div>
 
