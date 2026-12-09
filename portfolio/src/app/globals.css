@@ -3,6 +3,8 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* display face, as on d-a-d.gr (loaded via @fontsource in layout.tsx) */
+  --font-display: "Sporting Grotesque";
 }
 
 @theme inline {
@@ -19,7 +21,7 @@
 }
 
 body {
-  background: var(--background);
+  background: #efede8; /* the paper every section sits on */
   color: var(--foreground);
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
 }

@@ -81,23 +81,9 @@
   position: absolute;
   z-index: 6;
   left: clamp(20px, 4.5vw, 72px);
-  bottom: clamp(36px, 7vh, 80px);
+  bottom: clamp(18px, 3.5vh, 44px);
   translate: calc(var(--mx) * -14px) calc(var(--my) * -8px);
 }
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 0.6em 0.3em;
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: clamp(11px, 0.9vw, 13px);
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #4a453f;
-  opacity: 0;
-}
-.ready .kicker { animation: fade 1.2s 1.9s both; }
 .name {
   margin: 0;
   display: flex;
@@ -105,52 +91,36 @@
   font-weight: 400;
   font-size: clamp(64px, 10.6vw, 190px);
   line-height: 0.82;
-  padding-top: 0.14em; /* room under the kicker for the letters' masks */
   letter-spacing: -0.06em; /* tight caps, as d-a-d.gr sets its wordmark */
   color: #1e1e1e;
 }
-/* each letter rises out of a mask */
-/* padding/negative margin give ascenders and the i/j dots room inside the mask */
-.char { display: inline-block; overflow: hidden; padding: 0.16em 0.1em 0.12em 0.02em; margin: -0.16em -0.1em -0.12em -0.02em; }
-.char > span { display: inline-block; translate: 0 105%; }
-.stop > span { color: #8a847b; } /* the full stop, softer, like d-a-d.gr */
-.ready .char > span { animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) forwards; animation-delay: inherit; }
-.char { animation-delay: inherit; }
-@keyframes rise { to { translate: 0 0; } }
+
+/* the name fades in along a diagonal, top-left to bottom-right: a wide,
+   soft-edged gradient mask (3x the name's size) slides so its opaque corner
+   sweeps across, while a light blur clears. The padding (cancelled by the
+   negative margin) keeps the glyphs, which overflow the tight line-height,
+   inside the mask so nothing is clipped. */
+.name {
+  padding: 0.25em 0.15em 0.2em;
+  margin: -0.25em -0.15em -0.2em;
+  -webkit-mask-image: linear-gradient(135deg, #000 33%, transparent 67%);
+  mask-image: linear-gradient(135deg, #000 33%, transparent 67%);
+  -webkit-mask-size: 300% 300%;
+  mask-size: 300% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 100%;
+  mask-position: 100% 100%;
+  filter: blur(6px);
+}
+.ready .name { animation: sweep 2.4s 1s cubic-bezier(0.33, 0, 0.2, 1) forwards; }
+@keyframes sweep {
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; filter: blur(0); }
+}
 @keyframes fade {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-
-/* ---------- intro ---------- */
-.intro {
-  position: absolute;
-  z-index: 6;
-  right: clamp(20px, 9vw, 150px);
-  top: clamp(112px, 15vh, 150px);
-  max-width: 360px;
-  margin: 0;
-  padding-top: 18px;
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-weight: 300;
-  font-size: 14px;
-  line-height: 1.75;
-  color: #3a3631;
-  /* soft paper-coloured halo keeps it readable over the sun and the ridges */
-  text-shadow: 0 0 2px #efede8, 0 0 10px #efede8, 0 0 18px #efede8;
-  translate: calc(var(--mx) * -10px) calc(var(--my) * -6px);
-  opacity: 0;
-}
-.intro::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 36px;
-  height: 1px;
-  background: #3a3631;
-}
-.ready .intro { animation: fade 1.2s 2.3s both; }
 
 /* ---------- branch (foreground, moves most) ---------- */
 .branchWrap {
@@ -211,17 +181,13 @@
 
 @media (max-width: 760px) {
   .branchWrap { width: 110vw; left: -11vw; top: 74px; }
-  .kicker { font-size: 10px; letter-spacing: 0.14em; }
   .name { font-size: 15vw; }
   .scroll { display: none; }
-  .intro { left: 20px; right: 20px; top: auto; bottom: calc(36px + 15vw + 64px); max-width: none; font-size: 13px; line-height: 1.65; font-weight: 400; text-shadow: 0 0 3px #efede8, 0 0 12px #efede8, 0 0 22px #efede8, 0 0 30px #efede8; }
   .layer { width: max(calc(150vw + 120px), 160svh); left: 40%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .layer, .branchWrap { transition: none; }
-  .kicker { opacity: 1; animation: none !important; }
-  .char > span { translate: 0 0; }
+  .name { animation: none !important; -webkit-mask-image: none; mask-image: none; filter: none; }
   .mist, .birds { animation: none; }
-  .intro { opacity: 1; animation: none !important; }
 }

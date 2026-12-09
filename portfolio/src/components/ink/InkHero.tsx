@@ -58,6 +58,7 @@ export default function InkHero() {
     };
   }, []);
 
+
   return (
     <section ref={hero} id="top" className={`${styles.hero} ${ready ? styles.ready : ""}`}>
       <div className={styles.paper} aria-hidden />
@@ -84,24 +85,10 @@ export default function InkHero() {
 
       {/* name, bottom-left over the open mist */}
       <div className={styles.title}>
-        <p className={styles.kicker}>Amithirigala · Software Engineer, Colombo</p>
         <h1 className={styles.name} aria-label="Rajindu Amithirigala">
-          {"RAJINDU".split("").map((c, i) => (
-            <span key={i} className={styles.char} style={{ animationDelay: `${1.1 + i * 0.07}s` }} aria-hidden>
-              <span>{c}</span>
-            </span>
-          ))}
-          <span className={`${styles.char} ${styles.stop}`} style={{ animationDelay: "1.65s" }} aria-hidden>
-            <span>.</span>
-          </span>
+          <span aria-hidden>RAJINDU</span>
         </h1>
       </div>
-
-      {/* short introduction, top-right over the open sky */}
-      <p className={styles.intro}>
-        Second-year Software Engineering undergraduate at the University of Westminster (IIT), building practical
-        software across the web, machine learning and security.
-      </p>
 
       {/* branch from the top-left corner, with boards hanging from it */}
       <div className={styles.branchWrap}>

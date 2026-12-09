@@ -1,0 +1,223 @@
+.about {
+  --spill-y: clamp(3rem, 9vh, 7rem); /* how far the wash spills above the section */
+  position: relative;
+  z-index: 1; /* over the hero stage, which it slides up onto */
+  /* pulled up over the end of the hero stage so that, the moment the clouds
+     have covered the hero, its top sits about 65% down the screen: under the
+     cloud bank, with a clear gap of paper between them. Transparent: the
+     paper behind it comes from the page, and nothing in it shows until the
+     spill starts. */
+  margin-top: -80svh;
+  padding: clamp(1rem, 3vh, 2rem) clamp(1rem, 3vw, 2.5rem) clamp(3rem, 8vh, 6rem);
+  color: #1e1e1e;
+  pointer-events: none; /* it overlaps the hero until shown; let clicks through */
+}
+.shown { pointer-events: auto; }
+
+/* the wash canvas covers the section plus the spill above it; drawn small, scaled up */
+.wash {
+  position: absolute;
+  top: calc(-1 * var(--spill-y));
+  left: 0;
+  width: 100%;
+  height: calc(100% + var(--spill-y));
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease; /* quick fade when it's wiped */
+}
+.shown .wash { opacity: 1; transition: none; }
+
+/* the area the paint covers; the text sits on it */
+.panel {
+  position: relative;
+  max-width: 84rem;
+  min-height: 72svh;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vh, 6rem) clamp(2rem, 8vw, 8rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5f5a54;
+}
+.heading {
+  margin: 0.5em 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3.8vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+/* small inline portrait before the first word, like a drop-in photo */
+.portrait {
+  display: inline-block;
+  vertical-align: baseline; /* bottom of the box sits on the first line's baseline */
+  height: 2.3em;
+  aspect-ratio: 4 / 5;
+  margin-right: 0.28em;
+  overflow: hidden;
+  /* the box: warm paper with an ink bloom behind the head (public/ink/portrait-bg.webp) */
+  background: #e9e6e0 url("/ink/portrait-bg.webp") center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(30, 28, 26, 0.08);
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* develops like ink: starts washed out and soft, settles to full contrast */
+  scale: 10.13;
+  filter: contrast(0.6) brightness(1.25) blur(3px);
+}
+/* a tiny vermilion seal in the corner, echoing the tie, like the stamp on an ink painting */
+.portrait { position: relative; }
+.portrait::after {
+  content: "";
+  position: absolute;
+  right: 7%;
+  bottom: 5%;
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 1px;
+  background: #9e3226;
+  box-shadow: 0 0 0 0.03em rgba(158, 50, 38, 0.25);
+  opacity: 0;
+  scale: 1.6;
+}
+.shown .portrait::after {
+  opacity: 0.9;
+  scale: 1;
+  transition: opacity 0.6s ease 2.4s, scale 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2.4s;
+}
+.shown .portrait img {
+  scale: 1;
+  filter: contrast(1) brightness(1) blur(0);
+  transition: scale 2.2s cubic-bezier(0.2, 0.7, 0.1, 1) 1.05s, filter 1.8s ease 1.05s;
+}
+
+.rule {
+  display: block;
+  max-width: 26rem;
+  height: 1px;
+  margin-top: 2.25rem;
+  background: #8f8a83;
+  transform-origin: 0 50%;
+}
+.text {
+  margin: 2rem 0 0;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.7;
+  color: #3a3631;
+}
+
+/* text rises in once the paint has spread under it */
+.eyebrow,
+.heading,
+.text {
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 0.35s ease, translate 0s 0.35s; /* quick fade when it's wiped */
+}
+.rule { scale: 0 1; transition: scale 0.35s ease; }
+/* transitions only on the way in, so a reset (off screen) is instant */
+.shown .eyebrow,
+.shown .heading,
+.shown .text {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 1.1s ease, translate 1.3s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.shown .rule { scale: 1 1; transition: scale 1.4s cubic-bezier(0.6, 0, 0.2, 1) 1.4s; }
+.shown .eyebrow { transition-delay: 0.9s; }
+.shown .heading { transition-delay: 1.05s; }
+.shown .text { transition-delay: 1.6s; }
+.textMore { margin-top: 1.1em; }
+.shown .textMore { transition-delay: 1.8s; }
+
+/* ---------- flower (bottom-right of the panel) ---------- */
+.panel {
+  --flower-h: clamp(17.5rem, 50vh, 30rem);
+  --flower-right: clamp(2rem, 8vw, 8rem);
+  /* room kept clear for the text; fixed, so moving or resizing the flower
+     doesn't change how the text wraps */
+  --text-reserve: calc(clamp(16rem, 46vh, 27rem) * 727 / 1472 + 3rem);
+}
+/* keep the text clear of the flower's column */
+.heading,
+.text {
+  max-width: min(var(--text-max, 100%), calc(100% - var(--text-reserve)));
+}
+.heading { --text-max: 16em; } /* a little wider, for the portrait */
+.text { --text-max: 34rem; }
+.flower {
+  position: absolute;
+  z-index: 0; /* behind the text */
+  right: var(--flower-right);
+  bottom: 0; /* the stem ends right on the panel's bottom edge */
+  height: var(--flower-h);
+  aspect-ratio: 727 / 1472;
+  pointer-events: none;
+  /* appears after the paint has reached this corner, like ink settling */
+  opacity: 0;
+  filter: blur(6px);
+  translate: 0 10px;
+  transition: opacity 0.35s ease, filter 0s 0.35s, translate 0s 0.35s;
+}
+.shown .flower {
+  opacity: 1;
+  filter: blur(0);
+  translate: 0 0;
+  transition: opacity 1.6s ease 1.7s, filter 1.8s ease 1.7s, translate 2s cubic-bezier(0.2, 0.7, 0.1, 1) 1.7s;
+}
+.flowerSway {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* pivot where the stem meets the ground, so the heads move most */
+  transform-origin: 43% 99%;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+.flowerFull,
+.flowerBare {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.flowerBare { opacity: 0; }
+/* set on <html> by Education while its bloom is falling / has landed */
+:global(html[data-bloom-fallen]) .flowerFull { opacity: 0; }
+:global(html[data-bloom-fallen]) .flowerBare { opacity: 1; }
+
+@keyframes sway {
+  0% { transform: rotate(-1.1deg) skewX(0.5deg); }
+  35% { transform: rotate(0.6deg) skewX(-0.4deg); }
+  65% { transform: rotate(-0.3deg) skewX(0.2deg); }
+  100% { transform: rotate(1.3deg) skewX(-0.3deg); }
+}
+.eyebrow, .heading, .rule, .text { position: relative; z-index: 1; }
+
+@media (max-width: 760px) {
+  /* on phones the flower drops below the text, right-aligned, instead of beside it */
+  .heading, .text { max-width: none; }
+  .flower { position: relative; right: auto; bottom: auto; order: 10; align-self: flex-end; height: 16.5rem; margin: 1.5rem 2rem -4rem 0; }
+  .panel { padding: 4rem 1.75rem; min-height: 0; }
+  .portrait { height: 2.6em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shown .eyebrow, .shown .heading, .shown .text, .shown .rule, .shown .flower, .shown .portrait img, .shown .portrait::after { transition: none; }
+  .flowerSway { animation: none; }
+}

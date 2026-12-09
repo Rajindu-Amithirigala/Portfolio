@@ -1,0 +1,190 @@
+/* Leadership: a pinned heading on the left, a self-drawing brush line of roles on the right. */
+.leadership {
+  position: relative;
+  z-index: 1;
+  padding: clamp(5rem, 14vh, 9rem) 0 clamp(6rem, 18vh, 12rem);
+  color: #1e1e1e;
+}
+.inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2.5rem, 7vw, 7rem);
+  align-items: start;
+}
+
+/* ---------- the pinned side ---------- */
+.head {
+  position: sticky;
+  top: clamp(5rem, 16vh, 9rem);
+}
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5f5a54;
+}
+.title {
+  margin: 0.5em 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.intro {
+  max-width: 28rem;
+  margin: 1.5rem 0 0;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.6;
+  color: #3a3631;
+}
+/* numbers, ruled like the project cards */
+.stats {
+  margin: clamp(2rem, 5vh, 3rem) 0 0;
+  max-width: 26rem;
+  border-top: 1px solid rgba(42, 39, 36, 0.75);
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(42, 39, 36, 0.25);
+}
+.stat dt {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #5f5a54;
+}
+.stat dd {
+  margin: 0;
+  order: -1;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(26px, 2.4vw, 36px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* ---------- the path of roles ---------- */
+.path {
+  position: relative;
+  padding-left: clamp(3rem, 5vw, 4.5rem);
+}
+.line {
+  position: absolute;
+  left: 0;
+  top: 0.4rem;
+  width: 2.25rem;
+  height: calc(100% - 0.4rem);
+  overflow: visible;
+  pointer-events: none;
+  /* drawn down as you scroll: --p (0..1) is how far the brush has got */
+  --p: 0;
+  clip-path: inset(-1rem -1rem calc((1 - var(--p)) * 100%) -1rem);
+}
+.line path {
+  fill: none;
+  stroke: #2a2724;
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: clamp(3rem, 9vh, 5.5rem);
+}
+.item { position: relative; }
+
+/* a small stamp on the line, like a seal on a scroll */
+.seal {
+  position: absolute;
+  left: calc(-1 * clamp(3rem, 5vw, 4.5rem) + 1.125rem);
+  top: 0.15rem;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.3rem;
+  border: 1.5px solid #9e3226;
+  border-radius: 3px;
+  background: #efede8;
+  color: #9e3226;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  rotate: -4deg;
+  scale: 0.4;
+  opacity: 0;
+  transition: scale 0.25s ease, opacity 0.25s ease;
+}
+.item:nth-child(even) .seal { rotate: 3deg; }
+
+.when, .role, .org, .note {
+  opacity: 0;
+  translate: 0 0.8rem;
+  transition: opacity 0.3s ease, translate 0s 0.3s;
+}
+.when {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9e3226;
+}
+.role {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.org {
+  margin: 0.4rem 0 0;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: #5f5a54;
+}
+.note {
+  max-width: 34rem;
+  margin: 0.9rem 0 0;
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.6;
+  color: #3a3631;
+}
+
+/* the line reaches it: stamp, then the words */
+.on .seal {
+  scale: 1;
+  opacity: 1;
+  transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s ease;
+}
+.on .when, .on .role, .on .org, .on .note {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.8s ease, translate 1s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.on .when { transition-delay: 0.12s; }
+.on .role { transition-delay: 0.2s; }
+.on .org { transition-delay: 0.28s; }
+.on .note { transition-delay: 0.36s; }
+
+@media (max-width: 900px) {
+  .inner { grid-template-columns: 1fr; }
+  .head { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal, .when, .role, .org, .note { transition: none !important; }
+}

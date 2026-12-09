@@ -1,0 +1,160 @@
+/* Skills: a hanging scroll that unrolls as the page scrolls.
+   Assets are cut from one picture: the paper (792×1286), one roller (908×92) used for
+   both ends, and a seamless strip of its rod (300×92) that slides to look like it turns. */
+.skills {
+  position: relative;
+  z-index: 1;
+  height: 320svh; /* runway: the stage is pinned while the scroll opens */
+  color: #1e1e1e;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(2rem, 6vw, 6rem);
+}
+
+/* ---------- lead ---------- */
+.lead { max-width: 28rem; }
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5f5a54;
+}
+.title {
+  margin: 0.5em 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3.8vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.intro {
+  margin: 1.75rem 0 0;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.6;
+  color: #3a3631;
+}
+
+/* the boat painting under the intro (a canvas, drawn from Skills.tsx) */
+.painting {
+  display: block;
+  width: min(100%, 26rem, calc(44svh * 561 / 520));
+  aspect-ratio: 561 / 520;
+  margin: 1rem 0 0 -1.5rem; /* the mist fades out at the edges, so let it hang a little left */
+}
+
+/* ---------- the scroll ---------- */
+.scroll {
+  --o: 0; /* 0 rolled up, 1 open (set from scroll position) */
+  --h: min(78svh, 54rem);
+  position: relative;
+  height: var(--h);
+  width: calc(var(--h) * 792 / 1286);
+  container-type: size;
+  margin-right: clamp(0rem, 4vw, 4rem);
+  /* room for the rollers, which reach past the paper's top and bottom */
+  margin-block: calc(var(--h) * 792 / 1286 * 0.1);
+}
+
+/* the paper stays put; the rollers uncover it from the middle outwards */
+.paper {
+  position: absolute;
+  inset: 0;
+  background: url("/ink/scroll-paper.webp") center / 100% 100% no-repeat;
+  clip-path: inset(calc((1 - var(--o)) * 50%) 0);
+  will-change: clip-path;
+}
+
+.sheet {
+  position: absolute;
+  inset: 11% 15%; /* a clear margin of paper all round */
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* groups spread down the whole sheet */
+  gap: 2.1cqh;
+  font-size: 1.6cqh;
+  line-height: 1.65;
+}
+.group { margin: 0; }
+.group dt {
+  font-size: 0.72em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6d6760;
+}
+.group dd {
+  margin: 0.45em 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.18em;
+  letter-spacing: -0.01em;
+  color: #1e1e1e;
+  text-wrap: pretty;
+}
+.item { white-space: nowrap; }
+.dot { margin-left: 0.38em; color: #9a948c; font-family: var(--font-body), system-ui, sans-serif; font-weight: 700; }
+
+/* ---------- rollers ---------- */
+.roller {
+  position: absolute;
+  left: calc(-60 / 792 * 100%); /* the roller is wider than the paper: its end caps stick out */
+  width: calc(908 / 792 * 100%);
+  aspect-ratio: 908 / 92;
+  background: url("/ink/scroll-roller.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0.9cqh 1.2cqh rgba(40, 35, 30, 0.22));
+  will-change: top;
+}
+/* each sits on its edge of the paper; shut, they lie one on the other in the middle */
+.top {
+  top: calc((1 - var(--o)) * 50%);
+  translate: 0 -88%;
+}
+.bottom {
+  top: calc(100% - (1 - var(--o)) * 50%);
+  translate: 0 -12%;
+}
+/* the rod between the caps: a seamless grain strip that slides as the paper unrolls */
+.rod {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(62 / 908 * 100%);
+  width: calc(785 / 908 * 100%);
+  background: url("/ink/scroll-rod.webp") 0 0 / auto 100% repeat-x;
+}
+.top .rod { background-position-x: calc(var(--o) * var(--h) * -0.5); }
+.bottom .rod { background-position-x: calc(var(--o) * var(--h) * 0.5); }
+
+/* ---------- small screens: lead above, scroll below ---------- */
+@media (max-width: 900px) {
+  .pin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    justify-items: center;
+    row-gap: 1.25rem;
+    padding-top: 4.5rem;
+  }
+  .lead { justify-self: start; }
+  .intro, .painting { display: none; }
+  .scroll {
+    --h: min(64svh, calc(84vw * 1286 / 792));
+    margin-right: 0;
+  }
+  .sheet { inset: 10% 13%; font-size: 1.75cqh; gap: 2cqh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills { height: auto; }
+  .pin { position: relative; min-height: 100svh; height: auto; padding-block: 4rem; }
+}

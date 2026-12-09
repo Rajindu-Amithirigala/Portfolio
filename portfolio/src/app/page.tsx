@@ -1,12 +1,27 @@
 import InkNav from "@/components/ink/InkNav";
 import InkHero from "@/components/ink/InkHero";
+import HeroStage from "@/components/ink/HeroStage";
+import About from "@/components/ink/About";
+import Education from "@/components/ink/Education";
+import Skills from "@/components/ink/Skills";
+import Projects from "@/components/ink/Projects";
+import Leadership from "@/components/ink/Leadership";
+import SmoothScroll from "@/components/ink/SmoothScroll";
 
 export default function Home() {
   return (
     <>
+      <SmoothScroll />
       <InkNav />
       <main>
-        <InkHero />
+        <HeroStage>
+          <InkHero />
+        </HeroStage>
+        <About />
+        <Education />
+        <Skills />
+        <Projects />
+        <Leadership />
       </main>
     </>
   );

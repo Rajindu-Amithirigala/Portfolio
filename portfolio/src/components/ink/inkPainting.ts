@@ -1,0 +1,110 @@
+/**
+ * Ink paintings that draw themselves (the Skills boat, the Projects pine branches).
+ *
+ * Each painting is stored as data, not a picture: R = how much ink a pixel holds,
+ * G = when it gets drawn (0..1), B = how long its stroke takes to soak in (x2).
+ * The files are built by scripts that work out a drawing order for each painting.
+ */
+
+/** ink colour shared by the paintings */
+const INK: [number, number, number] = [28, 26, 24];
+
+export type InkMask = { cell: number; w: number; h: number; cols: number; rows: number; on: Uint8Array };
+
+type Painting = { w: number; h: number; ink: Float32Array; arr: Float32Array; front: Float32Array };
+
+async function loadPainting(src: string): Promise<Painting | null> {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const cx = c.getContext("2d", { willReadFrequently: true });
+  if (!cx) return null;
+  cx.drawImage(img, 0, 0);
+  const d = cx.getImageData(0, 0, c.width, c.height).data;
+  const n = c.width * c.height;
+  const ink = new Float32Array(n),
+    arr = new Float32Array(n),
+    front = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    ink[i] = d[i * 4] / 255;
+    arr[i] = d[i * 4 + 1] / 255;
+    front[i] = Math.max(0.01, d[i * 4 + 2] / 510);
+  }
+  return { w: c.width, h: c.height, ink, arr, front };
+}
+
+/**
+ * Loads a painting into a canvas. Call draw(t) with the drawing progress
+ * (0 = blank, about 1 = finished); it is cheap to call often, as it only
+ * repaints when t has moved. dispose() stops a load still in flight.
+ */
+export function inkCanvas(cv: HTMLCanvasElement, src: string) {
+  const ctx = cv.getContext("2d");
+  let pic: Painting | null = null;
+  let out: ImageData | null = null;
+  let want = 0;
+  let drawn = -1;
+  let alive = true;
+
+  const paint = () => {
+    if (!pic || !out || !ctx || Math.abs(want - drawn) < 0.002) return;
+    drawn = want;
+    const { ink, arr, front } = pic,
+      px = out.data,
+      t = want;
+    for (let i = 0, n = ink.length; i < n; i++) {
+      let a = 0;
+      if (ink[i] > 0) {
+        const k = (t - arr[i]) / front[i];
+        a = k <= 0 ? 0 : k >= 1 ? ink[i] : ink[i] * k * k * (3 - 2 * k);
+      }
+      px[i * 4 + 3] = a * 255;
+    }
+    ctx.putImageData(out, 0, 0);
+  };
+
+  loadPainting(src).then((p) => {
+    if (!alive || !p || !ctx) return;
+    pic = p;
+    cv.width = p.w;
+    cv.height = p.h;
+    out = ctx.createImageData(p.w, p.h);
+    for (let i = 0; i < p.w * p.h; i++) {
+      out.data[i * 4] = INK[0];
+      out.data[i * 4 + 1] = INK[1];
+      out.data[i * 4 + 2] = INK[2];
+    }
+    paint();
+  });
+
+  let grid: InkMask | null = null;
+
+  return {
+    draw(t: number) {
+      want = t;
+      paint();
+    },
+    /**
+     * Where the finished painting holds ink, on a coarse grid of cell x cell
+     * source pixels (1 = inked). null until the painting has loaded.
+     */
+    mask(cell = 8): InkMask | null {
+      if (!pic) return null;
+      if (grid && grid.cell === cell) return grid;
+      const { w, h, ink } = pic;
+      const cols = Math.ceil(w / cell),
+        rows = Math.ceil(h / cell);
+      const on = new Uint8Array(cols * rows);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) if (ink[y * w + x] > 0.22) on[((y / cell) | 0) * cols + ((x / cell) | 0)] = 1;
+      grid = { cell, w, h, cols, rows, on };
+      return grid;
+    },
+    dispose() {
+      alive = false;
+    },
+  };
+}
