@@ -6,9 +6,9 @@ import { inkCanvas } from "./inkPainting";
 
 /**
  * Leadership (a first sketch): the heading and a few numbers stay pinned on the
- * left, with a drawing of a blossom branch, a crane and lanterns (ink, with
- * vermilion cords) hanging beside them like a scroll; it grows up from the
- * bottom as the section arrives. On the right, a brush line draws itself down
+ * left, with a drawing of lanterns hanging from a leafy branch (ink, with
+ * vermilion tassels) beside them like a hanging scroll; it grows down from the
+ * top as the section arrives. On the right, a brush line draws itself down
  * the page as you scroll. Each role comes in, with a little paper lantern hung
  * on the line, once the line reaches it. Newest first; details from the CV.
  */
@@ -148,17 +148,19 @@ export default function Leadership() {
   const list = useRef<HTMLOListElement>(null);
   const line = useRef<SVGSVGElement>(null);
   const section = useRef<HTMLElement>(null);
-  const artInk = useRef<HTMLCanvasElement>(null);
-  const artRed = useRef<HTMLCanvasElement>(null);
+  const artBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ol = list.current,
       path = line.current,
       sec = section.current,
-      cvInk = artInk.current,
-      cvRed = artRed.current;
-    if (!ol || !path || !sec || !cvInk || !cvRed) return;
-    const art = [inkCanvas(cvInk, "/ink/blossom-ink.webp"), inkCanvas(cvRed, "/ink/blossom-red.webp", VERMILION)];
+      box = artBox.current;
+    if (!ol || !path || !sec || !box) return;
+    // the drawing in layers that move separately: the branch, and each string of lanterns
+    // (ink, plus vermilion for the tassels and beads); each canvas names its file in data-src
+    const art = Array.from(box.querySelectorAll<HTMLCanvasElement>("canvas[data-src]")).map((cv) =>
+      inkCanvas(cv, cv.dataset.src!, cv.dataset.red !== undefined ? VERMILION : undefined),
+    );
     const items = Array.from(ol.querySelectorAll<HTMLElement>(`.${styles.item}`));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       path.style.setProperty("--p", "1");
@@ -202,10 +204,20 @@ export default function Leadership() {
   return (
     <section ref={section} id="leadership" className={styles.leadership} aria-labelledby="leadership-title">
       <div className={styles.inner}>
-        {/* blossom, crane and lanterns: ink lines with a vermilion layer for the cords */}
+        {/* lanterns hanging from a leafy branch: ink, with a vermilion layer for the tassels and beads */}
         <div className={styles.art} aria-hidden>
-          <canvas ref={artInk} />
-          <canvas ref={artRed} />
+          {/* the branch bobs gently; each string of lanterns hangs from it and swings on its own */}
+          <div ref={artBox} className={styles.bough}>
+            <canvas data-src="/ink/lanterns-branch.webp" />
+            <div className={`${styles.string} ${styles.stringL}`}>
+              <canvas data-src="/ink/lanterns-left.webp" />
+              <canvas data-src="/ink/lanterns-left-red.webp" data-red="" />
+            </div>
+            <div className={`${styles.string} ${styles.stringR}`}>
+              <canvas data-src="/ink/lanterns-right.webp" />
+              <canvas data-src="/ink/lanterns-right-red.webp" data-red="" />
+            </div>
+          </div>
         </div>
 
         <header className={styles.head}>

@@ -7,34 +7,61 @@
   color: #1e1e1e;
 }
 .inner {
-  /* --art-h: the drawing's height; its column is narrower than the drawing,
-     whose empty sides spill into the gaps */
-  --art-h: min(78svh, 46rem);
+  /* --art-h: the drawing's height; it fills its column edge to edge (the
+     leaves run right to its sides, so it can't spill into the gaps) */
+  --art-h: min(72svh, 40rem);
   --art-w: calc(var(--art-h) * 480 / 852);
   max-width: 90rem;
   margin: 0 auto;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
   display: grid;
-  grid-template-columns: calc(var(--art-w) * 0.58) minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: var(--art-w) minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(2.5rem, 5vw, 5.5rem);
   align-items: start;
 }
 
 /* ---------- the pinned side ---------- */
-/* ---------- the drawing (blossom-ink/red.webp, 480×852), pinned like a hanging scroll ---------- */
+/* ---------- the drawing (lanterns-*.webp, 480×852), pinned like a hanging scroll ---------- */
 .art {
   position: sticky;
   top: clamp(3rem, 10vh, 6rem);
   height: var(--art-h);
   pointer-events: none;
 }
-.art canvas {
+/* the branch and its leaves: they bob gently up and down, carrying the lanterns with them */
+.bough {
   position: absolute;
   top: 0;
   left: 50%;
   width: var(--art-w);
   height: 100%;
   translate: -50% 0;
+  transform-origin: 30% 0;
+  animation: bob 6s ease-in-out infinite alternate;
+}
+.bough canvas,
+.string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* each string of lanterns swings left and right from where it hangs, at its own pace */
+.stringL {
+  transform-origin: 36.5% 6.5%;
+  animation: swing 4.4s ease-in-out -1.2s infinite alternate;
+}
+.stringR {
+  transform-origin: 91.7% 20.2%;
+  animation: swing 5.3s ease-in-out -3.1s infinite alternate-reverse;
+}
+@keyframes bob {
+  from { transform: translateY(-0.35%) rotate(-0.25deg); }
+  to { transform: translateY(0.45%) rotate(0.2deg); }
+}
+@keyframes swing {
+  from { rotate: -1.6deg; }
+  to { rotate: 1.6deg; }
 }
 
 .head {
@@ -248,5 +275,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lantern, .lantern::after, .lanternGlow, .when, .role, .org, .note { transition: none !important; animation: none !important; }
+  .bough, .string, .lantern, .lantern::after, .lanternGlow, .when, .role, .org, .note { transition: none !important; animation: none !important; }
 }
