@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import HangingBoards from "./HangingBoards";
 import Petals from "./Petals";
 import styles from "./InkHero.module.css";
+import { onScreen } from "./onScreen";
 
 /**
  * Ink-wash hero: layered landscape with mouse parallax (like d-a-d.gr),
@@ -41,7 +42,12 @@ export default function InkHero() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
+    const seen = onScreen(el); // no parallax work while the hero is scrolled away
     const loop = () => {
+      if (!seen.visible) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       cur.x += (target.x - cur.x) * 0.06;
       cur.y += (target.y - cur.y) * 0.06;
       el.style.setProperty("--mx", cur.x.toFixed(4));
@@ -50,6 +56,7 @@ export default function InkHero() {
     };
     if (!reduce) raf = requestAnimationFrame(loop);
     return () => {
+      seen.stop();
       clearTimeout(t);
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
@@ -65,7 +72,12 @@ export default function InkHero() {
       {/* landscape, split into depth layers from the one painting */}
       <div className={`${styles.layer} ${styles.far}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ink/far.webp" alt="Ink wash of distant misty mountains" className={styles.fill} />
+        <img
+          src="/ink/far.webp"
+          alt="Ink wash of distant misty mountains"
+          className={styles.fill}
+          fetchPriority="high"
+        />
       </div>
       <div className={`${styles.layer} ${styles.sunLayer}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,15 +90,22 @@ export default function InkHero() {
       <div className={`${styles.mist} ${styles.mistA}`} aria-hidden />
       <div className={`${styles.layer} ${styles.near}`} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ink/near.webp" alt="Ink wash of dark mountains in the mist" className={styles.fill} />
+        <img
+          src="/ink/near.webp"
+          alt="Ink wash of dark mountains in the mist"
+          className={styles.fill}
+          fetchPriority="high"
+        />
       </div>
       <div className={`${styles.mist} ${styles.mistB}`} aria-hidden />
 
       {/* name, bottom-left over the open mist */}
       <div className={styles.title}>
         <h1 className={styles.name} aria-label="Rajindu Amithirigala">
+          {/* the full name as one block: the surname scaled so both lines are the same width */}
           <span className={styles.nameInk} aria-hidden>
-            RAJINDU
+            <span className={styles.nameFirst}>RAJINDU</span>
+            <span className={styles.nameLast}>AMITHIRIGALA</span>
           </span>
         </h1>
       </div>

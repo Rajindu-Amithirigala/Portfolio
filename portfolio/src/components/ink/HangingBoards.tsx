@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { onScreen } from "./onScreen";
 import styles from "./HangingBoards.module.css";
 
 /*
@@ -64,7 +65,21 @@ export default function HangingBoards() {
     let last = performance.now();
     let bPrev = branchAngle(last);
     let bVel = 0;
+    const seen = branch ? onScreen(branch) : null; // rest while the hero is scrolled away
+    let paused = false;
     const loop = (now: number) => {
+      if (seen && !seen.visible) {
+        paused = true;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      if (paused) {
+        // back on screen: pick the branch up where it is now, so the tags don't jolt
+        paused = false;
+        last = now;
+        bPrev = branchAngle(now);
+        bVel = 0;
+      }
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
 
@@ -101,6 +116,7 @@ export default function HangingBoards() {
     };
     if (!reduce) raf = requestAnimationFrame(loop);
     return () => {
+      seen?.stop();
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
     };

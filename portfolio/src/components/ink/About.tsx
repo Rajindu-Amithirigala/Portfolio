@@ -169,11 +169,7 @@ export default function About() {
         <div className={styles.flower} aria-hidden data-bloom-source="">
           <span className={styles.flowerSway}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/ink/flower.webp"
-              alt="Ink drawing of spider lilies in bloom"
-              className={styles.flowerFull}
-            />
+            <img src="/ink/flower.webp" alt="Ink drawing of spider lilies in bloom" className={styles.flowerFull} />
             {/* the same drawing without its lowest bloom, shown once that bloom falls (Education) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

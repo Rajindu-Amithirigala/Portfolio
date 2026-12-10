@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@fontsource/sporting-grotesque": "^5.2.2",
     "lenis": "^1.3.30",
     "next": "16.5.0",
     "react": "19.3.1",

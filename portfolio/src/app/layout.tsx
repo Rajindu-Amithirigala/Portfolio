@@ -1,20 +1,54 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
-// Sporting Grotesque (free, OFL) — the display face d-a-d.gr uses
-import "@fontsource/sporting-grotesque/400.css";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
+// Sporting Grotesque (free, OFL), the display face d-a-d.gr uses: self-hosted and
+// preloaded, with a size-matched fallback so nothing shifts when it swaps in
+const display = localFont({
+  src: "./fonts/sporting-grotesque-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--font-display",
+  display: "swap",
+});
+
+const DESCRIPTION =
+  "Rajindu Amithirigala: Software Engineering student at the University of Westminster (IIT) in Colombo, building across the web, machine learning and security.";
 
 export const metadata: Metadata = {
-  title: "Rajindu Amithirigala — Portfolio",
-  description: "Software engineer based in Colombo, Sri Lanka.",
+  title: "Rajindu Amithirigala — Software Engineering Student",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    title: "Rajindu Amithirigala",
+    description: DESCRIPTION,
+    siteName: "Rajindu Amithirigala",
+  },
+  twitter: { card: "summary_large_image", title: "Rajindu Amithirigala", description: DESCRIPTION },
+};
+
+/** structured data so search engines know whose site this is */
+const PERSON = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Rajindu Amithirigala",
+  jobTitle: "Software Engineering Student",
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "Informatics Institute of Technology (University of Westminster)",
+  },
+  address: { "@type": "PostalAddress", addressLocality: "Colombo", addressCountry: "LK" },
+  sameAs: ["https://github.com/Rajindu-Amithirigala", "https://www.linkedin.com/in/rajindu-amithirigala"],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={body.variable}>
-      <body>{children}</body>
+    <html lang="en" className={`${body.variable} ${display.variable}`}>
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
+        {children}
+      </body>
     </html>
   );
 }

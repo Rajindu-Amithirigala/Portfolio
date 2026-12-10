@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onScreen } from "./onScreen";
 import styles from "./Petals.module.css";
 
 const COUNT = 16;
@@ -42,7 +43,13 @@ export default function Petals() {
 
     let raf = 0;
     let last = performance.now();
+    const seen = onScreen(root); // no petals drawn while the hero is scrolled away
     const loop = (now: number) => {
+      if (!seen.visible) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
       const H = root.clientHeight;
@@ -70,6 +77,7 @@ export default function Petals() {
     };
     raf = requestAnimationFrame(loop);
     return () => {
+      seen.stop();
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
     };

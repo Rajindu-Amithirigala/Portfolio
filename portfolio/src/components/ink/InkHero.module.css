@@ -89,7 +89,7 @@
   display: flex;
   font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 400;
-  font-size: clamp(64px, 10.6vw, 190px);
+  font-size: clamp(56px, 9.2vw, 170px);
   line-height: 0.82;
   letter-spacing: -0.06em; /* tight caps, as d-a-d.gr sets its wordmark */
   color: #1e1e1e;
@@ -98,6 +98,12 @@
 /* the letters are brushed, not printed: dry-brush ink inside them, softened
    edges, and a mist that thins them out towards the bottom. The padding lets
    the ink reach the glyph tops, which rise above the tight line box. */
+.nameFirst,
+.nameLast { display: block; }
+/* AMITHIRIGALA is far wider than RAJINDU at the same size: at this size (with its
+   own, slightly airier spacing; inherited em spacing would come through in px) the
+   two lines come out the same width */
+.nameLast { font-size: 0.59em; letter-spacing: -0.03em; margin-top: 0.12em; }
 .nameInk {
   display: inline-block;
   padding: 0.12em 0.04em 0.06em;
@@ -107,8 +113,8 @@
   -webkit-background-clip: text;
   background-clip: text;
   filter: blur(0.4px);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 25%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0.12) 80%, transparent 97%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 25%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0.12) 80%, transparent 97%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 20%, rgba(0, 0, 0, 0.66) 58%, rgba(0, 0, 0, 0.5) 72%, rgba(0, 0, 0, 0.22) 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 20%, rgba(0, 0, 0, 0.66) 58%, rgba(0, 0, 0, 0.5) 72%, rgba(0, 0, 0, 0.22) 90%, transparent 100%);
 }
 
 /* the name fades in along a diagonal, top-left to bottom-right: a wide,
@@ -168,7 +174,7 @@
 
 @media (max-width: 760px) {
   .branchWrap { width: 110vw; left: -11vw; top: 74px; }
-  .name { font-size: 15vw; }
+  .name { font-size: 15.5vw; }
   .layer { width: max(calc(150vw + 120px), 160svh); left: 40%; }
 }
 
