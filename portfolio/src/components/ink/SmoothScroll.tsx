@@ -42,6 +42,7 @@ export default function SmoothScroll() {
       lerp: 0.11, // lower = heavier glide
       wheelMultiplier: 0.95,
       virtualScroll: (data) => {
+        if (document.documentElement.dataset.preload !== undefined) return false; // the intro is up
         const k = drag();
         data.deltaY *= k;
         data.deltaX *= k;

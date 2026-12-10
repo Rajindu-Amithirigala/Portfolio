@@ -5,6 +5,7 @@ import HangingBoards from "./HangingBoards";
 import Petals from "./Petals";
 import styles from "./InkHero.module.css";
 import { onScreen } from "./onScreen";
+import { whenIntroRevealed } from "./intro";
 
 /**
  * Ink-wash hero: layered landscape with mouse parallax (like d-a-d.gr),
@@ -19,7 +20,8 @@ export default function InkHero() {
   useEffect(() => {
     const el = hero.current;
     if (!el) return;
-    const t = setTimeout(() => setReady(true), 60);
+    // the intro plays once the preloader starts clearing (or at once without one)
+    const unwait = whenIntroRevealed(() => setReady(true));
     const target = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
     const onMove = (e: PointerEvent) => {
@@ -57,7 +59,7 @@ export default function InkHero() {
     if (!reduce) raf = requestAnimationFrame(loop);
     return () => {
       seen.stop();
-      clearTimeout(t);
+      unwait();
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);

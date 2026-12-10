@@ -9,10 +9,12 @@ import Leadership from "@/components/ink/Leadership";
 import Footer from "@/components/ink/Footer";
 import SmoothScroll from "@/components/ink/SmoothScroll";
 import Soundscape from "@/components/ink/Soundscape";
+import Preloader from "@/components/ink/Preloader";
 
 export default function Home() {
   return (
     <>
+      <Preloader />
       <SmoothScroll />
       <InkNav />
       <Soundscape />

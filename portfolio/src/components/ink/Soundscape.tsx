@@ -245,6 +245,7 @@ export default function Soundscape() {
   return (
     <button
       type="button"
+      data-intro
       className={`${styles.toggle} ${on ? styles.on : ""}`}
       onClick={() => setOn((v) => !v)}
       aria-pressed={on}

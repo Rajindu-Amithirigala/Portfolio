@@ -5,3 +5,17 @@ body {
   color: #1e1e1e;
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
 }
+
+/* while the intro preloader is up: no scrolling, and the nav and sound button
+   hold their entrance until the page is revealed */
+/* keep the scrollbar's space even while the intro hides it, so nothing jumps sideways when it comes back */
+html {
+  scrollbar-gutter: stable;
+}
+html[data-preload] {
+  overflow: hidden;
+}
+html[data-preload] header,
+html[data-preload] [data-intro] {
+  animation-play-state: paused;
+}

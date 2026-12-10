@@ -1,0 +1,327 @@
+/*
+ * Everything that moves on the way out is a transform or an opacity, so the
+ * exit runs on the GPU: no blend modes, and no masks or filters that change
+ * while it plays.
+ */
+
+/* shown from first paint by the inline script's html[data-preload]; .leave keeps it up through the exit */
+.root {
+  --ease: cubic-bezier(0.55, 0, 0.8, 0.45); /* gathering pace as we walk through: shared by the gate and the portal */
+  --out: 1.5s;
+  --wait: 0.35s; /* a beat for the hero to start fading in underneath before we go through */
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  overflow: hidden;
+  contain: strict;
+}
+:global(html[data-preload]) .root,
+.root.leave {
+  display: block;
+}
+/* the site is usable as soon as it starts to show */
+.leave {
+  pointer-events: none;
+}
+
+/* ---------- the sheet ---------- */
+
+.paper {
+  position: absolute;
+  inset: 0;
+  background: #efede8;
+}
+.leave .paper {
+  visibility: hidden;
+  transition: visibility 0s var(--wait);
+}
+
+/*
+ * The portal: a square of the sheet 150vmax across with a tiny soft hole in
+ * its middle, centred on the gateway (47.6% down the screen: the gate sits at
+ * 46% to leave room for its reflection, and zooms about a point 56% down its
+ * own height). Scaling it up
+ * widens the hole while the sheet around it still covers the screen, so the
+ * village opens up through the gate. It's drawn once and only scaled.
+ */
+.portal {
+  position: absolute;
+  left: 50%;
+  top: 47.6%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  background: radial-gradient(circle closest-side, transparent 0.6%, rgba(239, 237, 232, 0.6) 1.3%, #efede8 2.4%);
+  visibility: hidden;
+  will-change: transform;
+}
+.leave .portal {
+  visibility: visible;
+  transition: visibility 0s var(--wait);
+  animation: portal var(--out) var(--ease) var(--wait) forwards;
+}
+@keyframes portal {
+  to {
+    transform: scale(170);
+  }
+}
+
+/* ---------- the gate ---------- */
+
+/* small, a little above the middle of the sheet, so the gate and its reflection sit centred together */
+.gate {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  height: min(34vh, 78vw);
+  aspect-ratio: 600 / 840;
+  translate: -50% -50%;
+  transform-origin: 50% 56%; /* the middle of the gateway */
+  will-change: transform, opacity;
+}
+/* walking through: the gate rushes past us and is gone */
+.leave .gate {
+  animation: through var(--out) var(--ease) var(--wait) forwards;
+}
+@keyframes through {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(14);
+    opacity: 0;
+  }
+}
+
+/*
+ * The reflection: the picture flipped about the foot of the posts (85% down
+ * it), so it hangs from there into "water". Only the part below that line is
+ * kept, darkest at the waterline and fading out downwards, softened a little
+ * and faint, with a slow shimmer (a transform, so it costs nothing).
+ */
+.reflection {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 70%;
+  height: 100%;
+  background: url("/ink/torii.webp") 0 0 / 100% 100% no-repeat;
+  /* in the picture's own (unflipped) coordinates: its upper part ends up lowest */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 12%,
+    rgba(0, 0, 0, 0.4) 26%,
+    rgba(0, 0, 0, 0.7) 55%,
+    #000 82%,
+    transparent 85.5%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 12%,
+    rgba(0, 0, 0, 0.4) 26%,
+    rgba(0, 0, 0, 0.7) 55%,
+    #000 82%,
+    transparent 85.5%
+  );
+  filter: blur(1.2px);
+  transform: scaleY(-1);
+  opacity: 0;
+  animation:
+    reflect 1.2s ease-out 1.9s forwards,
+    shimmer 4s ease-in-out 1.9s infinite alternate;
+}
+@keyframes reflect {
+  to {
+    opacity: 0.32;
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: scaleY(-1) scaleX(1);
+  }
+  to {
+    transform: scaleY(-1.015) scaleX(1.01);
+  }
+}
+
+/* the lantern mirrored about the same waterline (85%): its box spans 120.2% to 131.5% of the gate */
+.lanternReflect {
+  position: absolute;
+  left: 43.41%;
+  top: 120.17%;
+  width: 12.84%;
+  height: 11.33%;
+  transform: scaleY(-1);
+  filter: blur(1px);
+  opacity: 0;
+  animation: lanternReflect 1.2s ease-out 1.9s forwards;
+}
+@keyframes lanternReflect {
+  to {
+    opacity: 0.22;
+  }
+}
+.lanternReflect img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 49.5% 0;
+  animation: swing 3.2s ease-in-out 1.2s infinite alternate;
+}
+
+/* the ground under the posts: a wide, soft pool of shade */
+.shadow {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 80%;
+  height: 12%;
+  background: radial-gradient(closest-side, rgba(26, 24, 22, 0.2), rgba(26, 24, 22, 0.07) 55%, transparent);
+  opacity: 0;
+  animation: show 1.2s ease-out 1.5s forwards;
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * The picture in three strips that don't overlap (--t: where the strip starts,
+ * --h: its height, as fractions of the gate). Each is uncovered by a sheet of
+ * paper with a soft leading edge sliding off it: a transform, so the brushing
+ * stays smooth while the page is still busy loading underneath.
+ */
+.band {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  top: calc(var(--t) * 100%);
+  height: calc(var(--h) * 100%);
+  overflow: hidden;
+}
+.beam {
+  --t: -0.03;
+  --h: 0.3175;
+}
+.tie {
+  --t: 0.2875;
+  --h: 0.1042;
+}
+.posts {
+  --t: 0.3917;
+  --h: 0.6383;
+}
+/* the whole picture, placed so this strip shows its own part of it; a faint shadow lifts the ink off the sheet */
+.ink {
+  position: absolute;
+  left: calc(5% / 1.1);
+  width: calc(100% / 1.1);
+  top: calc(var(--t) / var(--h) * -100%);
+  height: calc(100% / var(--h));
+  background: url("/ink/torii.webp") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 7px rgba(26, 24, 22, 0.16));
+}
+/* the drips fade out at the foot */
+.posts .ink {
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 99%);
+}
+/* the paper over each strip: its soft edge leads, and it slides off right (beams) or down (posts) */
+.cover {
+  position: absolute;
+  inset: 0;
+  left: -20%;
+  background: linear-gradient(to right, transparent, #efede8 16.7%);
+  will-change: transform;
+}
+.beam .cover {
+  animation: across 0.85s cubic-bezier(0.4, 0, 0.3, 1) 0.15s forwards;
+}
+.tie .cover {
+  animation: across 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.85s forwards;
+}
+@keyframes across {
+  to {
+    transform: translateX(100%);
+  }
+}
+.posts .cover {
+  left: 0;
+  top: -20%;
+  background: linear-gradient(to bottom, transparent, #efede8 16.7%);
+  animation: down 1.05s cubic-bezier(0.4, 0, 0.45, 1) 1.3s forwards;
+}
+@keyframes down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* the lantern, laid over the hole it was cut from (x 372–482, y 462–598 of 857×1200) */
+.lantern {
+  position: absolute;
+  left: 43.41%;
+  top: 38.5%;
+  width: 12.84%;
+  height: 11.33%;
+  transform-origin: 49.5% 0; /* where the cord leaves the tie beam */
+  opacity: 0;
+  translate: 0 -8%;
+  filter: drop-shadow(0 4px 4px rgba(26, 24, 22, 0.18));
+  will-change: transform;
+  animation:
+    lower 0.8s cubic-bezier(0.3, 0, 0.2, 1) 1.2s forwards,
+    swing 3.2s ease-in-out 1.2s infinite alternate;
+}
+@keyframes lower {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(4deg);
+  }
+  to {
+    transform: rotate(-4deg);
+  }
+}
+
+/* reduced motion: the gate already painted and still, then a plain fade */
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    display: none;
+  }
+  .lantern,
+  .shadow {
+    animation: none;
+    opacity: 1;
+    translate: none;
+  }
+  .reflection {
+    animation: none;
+    opacity: 0.32;
+  }
+  .lanternReflect,
+  .lanternReflect img {
+    animation: none;
+  }
+  .lanternReflect {
+    opacity: 0.22;
+  }
+  .leave .gate,
+  .leave .portal {
+    animation: none;
+  }
+  .leave {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+}
