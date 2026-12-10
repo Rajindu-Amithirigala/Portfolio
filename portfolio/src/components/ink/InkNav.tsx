@@ -62,29 +62,33 @@ export default function InkNav() {
         <span />
       </button>
 
-      {/* full-screen menu that spreads open like an ink blot */}
+      {/* full-screen paper sheet that wipes open from the menu button */}
       <div className={styles.overlay} aria-hidden={!open}>
-        <svg className={styles.defs} aria-hidden>
-          <filter id="ink-bleed">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="4" />
-            <feDisplacementMap in="SourceGraphic" scale="60" />
-          </filter>
-        </svg>
-        <div className={styles.blot} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.wash} src="/ink/far.webp" alt="" aria-hidden />
+        <p className={styles.menuLabel}>Menu</p>
         <ul>
           {links.map((l, i) => (
-            <li key={l.href} style={{ transitionDelay: open ? `${0.25 + i * 0.05}s` : "0s" }}>
+            <li key={l.href} style={{ transitionDelay: open ? `${0.2 + i * 0.05}s` : "0s" }}>
               <a href={l.href} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+                <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
                 {l.label}
               </a>
             </li>
           ))}
-          <li style={{ transitionDelay: open ? `${0.25 + links.length * 0.05}s` : "0s" }}>
-            <a href={CV_URL} download={CV_FILE} className={styles.cvItem} tabIndex={open ? 0 : -1}>
-              Download CV ↓
-            </a>
-          </li>
         </ul>
+        <a
+          href={CV_URL}
+          download={CV_FILE}
+          className={styles.cvItem}
+          tabIndex={open ? 0 : -1}
+          style={{ transitionDelay: open ? `${0.2 + links.length * 0.05}s` : "0s" }}
+        >
+          Download CV
+          <span className={styles.arrow} aria-hidden>
+            ↓
+          </span>
+        </a>
       </div>
     </header>
   );

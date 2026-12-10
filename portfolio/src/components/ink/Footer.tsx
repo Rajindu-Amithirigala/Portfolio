@@ -9,7 +9,8 @@ import styles from "./Footer.module.css";
  * (footer-scene.webp): the falls on the left, a boatman in the middle, a scholar
  * under a plum tree on the right. The tree is its own layer (footer-tree.webp)
  * and sways a little; now and then a petal drifts off it, lands on the water and
- * leaves a ripple (drawn on a canvas, in the scene's own 2400×780 units).
+ * leaves a ripple. The falls stream and the river drifts slowly to the left.
+ * All of it is drawn on one canvas, in the scene's own 2400×780 units.
  */
 
 const CV_FILE = "Rajindu-Amithirigala-CV.pdf";
@@ -108,6 +109,124 @@ function drawRipple(ctx: CanvasRenderingContext2D, r: Ripple) {
   }
 }
 
+/* ---------- moving water: the two falls on the left and the river ---------- */
+
+/** columns of falling water: x lanes, and the y range they fall through */
+const FALLS = [
+  { lanes: [[358, 412]], y0: 165, y1: 430, speed: [150, 210], len: [40, 90], every: 0.05 },
+  {
+    lanes: [
+      [352, 420],
+      [446, 468],
+    ],
+    y0: 512,
+    y1: 602,
+    speed: [110, 150],
+    len: [18, 40],
+    every: 0.07,
+  },
+];
+/** open water, clear of the rocks on both banks */
+const RIVER = { x0: 470, x1: 2060, y0: 606, y1: 772 };
+const RIVER_DASHES = 34;
+
+type Streak = { x: number; y: number; len: number; v: number; w: number; a: number; fall: number };
+type Dash = { x: number; y: number; len: number; v: number; life: number; age: number; light: boolean };
+type Spray = { x: number; y: number; r: number; vx: number; vy: number; age: number; life: number };
+
+function newStreak(fall: number): Streak {
+  const f = FALLS[fall];
+  const [l0, l1] = f.lanes[Math.floor(Math.random() * f.lanes.length)];
+  return {
+    x: rand(l0, l1),
+    y: f.y0 - rand(0, 30),
+    len: rand(f.len[0], f.len[1]),
+    v: rand(f.speed[0], f.speed[1]),
+    w: rand(1.2, 2.6),
+    a: rand(0.35, 0.7),
+    fall,
+  };
+}
+
+function newDash(anywhere: boolean): Dash {
+  // nearer water (lower down) has longer, quicker strokes
+  const depth = Math.random();
+  const y = RIVER.y0 + depth ** 0.8 * (RIVER.y1 - RIVER.y0);
+  const len = 30 + depth * 150 + rand(0, 60);
+  return {
+    x: rand(RIVER.x0, RIVER.x1 - len),
+    y,
+    len,
+    v: 5 + depth * 12,
+    life: rand(5, 9),
+    age: anywhere ? rand(0, 5) : 0,
+    light: Math.random() < 0.4,
+  };
+}
+
+function newSpray(): Spray {
+  return {
+    x: rand(355, 495),
+    y: rand(592, 606),
+    r: rand(10, 22),
+    vx: rand(-6, 6),
+    vy: rand(-9, -4),
+    age: 0,
+    life: rand(2.5, 4),
+  };
+}
+
+function drawStreak(ctx: CanvasRenderingContext2D, s: Streak) {
+  const f = FALLS[s.fall];
+  // fade in at the lip, out into the mist at the foot
+  const mid = s.y + s.len / 2;
+  const t = (mid - f.y0) / (f.y1 - f.y0);
+  const edge = Math.min(1, t / 0.12, (1 - t) / 0.3);
+  if (edge <= 0) return;
+  const g = ctx.createLinearGradient(0, s.y, 0, s.y + s.len);
+  g.addColorStop(0, "rgba(255,255,255,0)");
+  g.addColorStop(0.5, `rgba(255,255,255,${(s.a * edge).toFixed(3)})`);
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.strokeStyle = g;
+  ctx.lineWidth = s.w;
+  ctx.beginPath();
+  ctx.moveTo(s.x, s.y);
+  ctx.lineTo(s.x, s.y + s.len);
+  ctx.stroke();
+}
+
+function drawDash(ctx: CanvasRenderingContext2D, d: Dash) {
+  const t = d.age / d.life;
+  const a = Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
+  if (a <= 0) return;
+  const g = ctx.createLinearGradient(d.x, 0, d.x + d.len, 0);
+  const c = d.light ? `rgba(255,255,255,${(0.75 * a).toFixed(3)})` : `rgba(42,39,36,${(0.16 * a).toFixed(3)})`;
+  const clear = d.light ? "rgba(255,255,255,0)" : "rgba(42,39,36,0)";
+  g.addColorStop(0, clear);
+  g.addColorStop(0.3, c);
+  g.addColorStop(0.7, c);
+  g.addColorStop(1, clear);
+  ctx.strokeStyle = g;
+  ctx.lineWidth = d.light ? 2.4 : 1.6;
+  ctx.beginPath();
+  ctx.moveTo(d.x, d.y);
+  ctx.lineTo(d.x + d.len, d.y);
+  ctx.stroke();
+}
+
+function drawSpray(ctx: CanvasRenderingContext2D, p: Spray) {
+  const t = p.age / p.life;
+  const a = 0.32 * Math.sin(Math.PI * t);
+  const r = p.r * (1 + t * 0.8);
+  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+  g.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`);
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, r, r * 0.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export default function Footer() {
   const scene = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -121,6 +240,11 @@ export default function Footer() {
     if (!ctx) return;
 
     let petals: Petal[] = [];
+    let streaks: Streak[] = [];
+    const dashes: Dash[] = Array.from({ length: RIVER_DASHES }, () => newDash(true));
+    let spray: Spray[] = [];
+    const due = FALLS.map(() => 0);
+    let sprayDue = 0;
     let ripples: Ripple[] = [];
     let raf = 0,
       last = 0,
@@ -168,9 +292,41 @@ export default function Footer() {
       for (const r of ripples) r.age += dt;
       ripples = ripples.filter((r) => r.age < 3.4);
 
+      // water
+      FALLS.forEach((f, i) => {
+        due[i] -= dt;
+        while (due[i] <= 0) {
+          streaks.push(newStreak(i));
+          due[i] += f.every * rand(0.5, 1.5);
+        }
+      });
+      for (const st of streaks) st.y += st.v * dt;
+      streaks = streaks.filter((st) => st.y < FALLS[st.fall].y1);
+      for (let i = 0; i < dashes.length; i++) {
+        const d = dashes[i];
+        d.age += dt;
+        d.x -= d.v * dt;
+        if (d.age >= d.life || d.x < RIVER.x0) dashes[i] = newDash(false);
+      }
+      sprayDue -= dt;
+      if (sprayDue <= 0) {
+        spray.push(newSpray());
+        sprayDue = rand(0.25, 0.5);
+      }
+      for (const p of spray) {
+        p.age += dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
+      spray = spray.filter((p) => p.age < p.life);
+
       const k = cv.width / SW;
       ctx.setTransform(k, 0, 0, k, 0, 0);
       ctx.clearRect(0, 0, SW, SH);
+      ctx.lineCap = "round";
+      for (const d of dashes) drawDash(ctx, d);
+      for (const st of streaks) drawStreak(ctx, st);
+      for (const p of spray) drawSpray(ctx, p);
       for (const r of ripples) drawRipple(ctx, r);
       for (const p of petals) {
         const a = p.floated < 0 ? Math.min(1, p.age * 2) : 1 - p.floated / 3.5;

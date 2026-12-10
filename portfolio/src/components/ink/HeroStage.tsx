@@ -67,7 +67,7 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={stage} className={styles.stage}>
+    <div ref={stage} className={styles.stage} data-hero-stage>
       <div className={styles.pin}>
         <div className={styles.scene}>{children}</div>
 

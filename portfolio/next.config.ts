@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
       // "immutable": these files get replaced under the same names, and a year-long
       // cache would keep serving the old ones. Production only, so dev never goes stale.
       ...(process.env.NODE_ENV === "production"
-        ? ["/ink/:file*", "/shots/:file*"].map((source) => ({
+        ? ["/ink/:file*", "/shots/:file*", "/audio/:file*"].map((source) => ({
             source,
             headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
           }))
