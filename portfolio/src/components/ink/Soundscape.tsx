@@ -36,7 +36,7 @@ type Zone = "hero" | "trans" | "whole" | "footer";
 
 type TrackSpec = { src: string; level: number; fadeIn: number; fadeOut: number; loopFade: number; restart?: boolean };
 const TRACKS: Record<Zone, TrackSpec> = {
-  hero: { src: "/audio/hero.mp3", level: 0.57, fadeIn: 2.5, fadeOut: 2.5, loopFade: 3 },
+  hero: { src: "/audio/hero.mp3", level: 0.32, fadeIn: 2.5, fadeOut: 2.5, loopFade: 3 },
   trans: { src: "/audio/hero-to-about-trans.mp3", level: 0.12, fadeIn: 1.8, fadeOut: 4, loopFade: 2, restart: true },
   whole: { src: "/audio/whole.mp3", level: 0.7, fadeIn: 7, fadeOut: 3.5, loopFade: 6 },
   footer: { src: "/audio/footer.mp3", level: 1.3, fadeIn: 4, fadeOut: 3.5, loopFade: 8 },

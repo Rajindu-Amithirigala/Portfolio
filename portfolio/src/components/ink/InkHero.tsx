@@ -104,12 +104,24 @@ export default function InkHero() {
       {/* name, bottom-left over the open mist */}
       <div className={styles.title}>
         <h1 className={styles.name} aria-label="Rajindu Amithirigala">
-          {/* the full name as one block: the surname scaled so both lines are the same width */}
+          {/* RAJINDU in the heavy display face; the surname is signed across its right end below */}
           <span className={styles.nameInk} aria-hidden>
             <span className={styles.nameFirst}>RAJINDU</span>
-            <span className={styles.nameLast}>AMITHIRIGALA</span>
           </span>
         </h1>
+        {/* a thin veil of mist drifting across the lower letters */}
+        <div className={styles.veil} aria-hidden />
+        {/* outside the h1: the name multiplies into the paper, which would erase white */}
+        <span className={styles.nameLast} aria-hidden>
+          Amithirigala
+        </span>
+        {/* roughens the letter edges so they read as ink soaked into the paper */}
+        <svg className={styles.defs} aria-hidden>
+          <filter id="ink-bleed" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="3" />
+            <feDisplacementMap in="SourceGraphic" scale="1.8" />
+          </filter>
+        </svg>
       </div>
 
       {/* branch from the top-left corner, with boards hanging from it */}

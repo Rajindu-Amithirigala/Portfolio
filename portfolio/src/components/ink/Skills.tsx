@@ -6,10 +6,13 @@ import { inkCanvas } from "./inkPainting";
 
 const GROUPS: { label: string; items: string[] }[] = [
   { label: "Languages", items: ["Python", "Java", "JavaScript", "TypeScript", "SQL", "HTML / CSS", "Bash"] },
-  { label: "Web", items: ["React", "Next.js", "Vite", "Framer Motion", "Node.js", "Spring Boot", "REST APIs"] },
+  {
+    label: "Web",
+    items: ["React", "Next.js", "Tailwind CSS", "Vite", "Framer Motion", "Node.js", "Spring Boot", "REST APIs"],
+  },
   {
     label: "Data & ML",
-    items: ["Pandas", "NumPy", "scikit-learn", "Ensemble models", "Matplotlib", "Jupyter", "Colab"],
+    items: ["Pandas", "NumPy", "scikit-learn", "Ensemble models", "Matplotlib", "Jupyter", "Colab", "Conda"],
   },
   { label: "Vision & desktop", items: ["OpenCV", "MediaPipe", "Tkinter"] },
   { label: "Databases", items: ["MySQL", "MariaDB"] },

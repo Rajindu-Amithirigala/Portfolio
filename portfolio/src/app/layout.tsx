@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Allura, Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { INTRO_SCRIPT } from "@/components/ink/intro";
 
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
+// a thin script for the surname, signed across the hero name
+const accent = Allura({ subsets: ["latin"], weight: "400", variable: "--font-accent", display: "swap" });
 // Sporting Grotesque (free, OFL), the display face d-a-d.gr uses: self-hosted and
 // preloaded, with a size-matched fallback so nothing shifts when it swaps in
 const display = localFont({
@@ -46,7 +48,7 @@ const PERSON = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // the intro script may add data-preload to <html> before React hydrates
-    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${body.variable} ${display.variable} ${accent.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>

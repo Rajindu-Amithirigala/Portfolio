@@ -77,14 +77,14 @@
 
 .sheet {
   position: absolute;
-  inset: 7.5% 15% 10%; /* a clear margin of paper all round, the same above and below */
+  inset: 9% 15%; /* a clear margin of paper all round, the same above and below */
   margin: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between; /* groups spread down the whole sheet */
-  gap: 2.1cqh;
-  font-size: 1.7cqh;
-  line-height: 1.8;
+  gap: 1.2cqh;
+  font-size: 1.66cqh;
+  line-height: 1.62;
 }
 .group { margin: 0; }
 .group dt {
@@ -154,7 +154,7 @@
     --h: min(64svh, calc(84vw * 1286 / 792));
     margin-right: 0;
   }
-  .sheet { inset: 6% 13% 9.5%; font-size: 1.8cqh; gap: 2cqh; }
+  .sheet { inset: 8% 12%; font-size: 1.72cqh; gap: 1cqh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
