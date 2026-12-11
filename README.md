@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rajindu Amithirigala — Portfolio
 
-## Getting Started
+My personal portfolio site, designed as a scroll through a Chinese ink-wash painting. Each section is its own painting that draws itself in as you move down the page. A lantern-lit torii gate opens onto a misty hero scene, a hanging scroll unrolls to show my skills, and the projects climb down a pine tree. At the bottom, the footer is a river landscape.
 
-First, run the development server:
+Built with **Next.js 16**, **React 19** and **TypeScript**, and styled with CSS Modules.
+
+## Highlights
+
+- **Torii-gate preloader.** The gate is brushed in stroke by stroke with a swaying lantern and a reflection in water. Once the page is ready, the view zooms through the gate into the site.
+- **Layered hero.** A painted landscape with parallax that follows the cursor, drifting mist, flying birds and falling blossom petals. A cherry branch carries hanging tags for my main areas of work.
+- **Self-drawing ink paintings.** Paintings are stored as data rather than images: per-pixel ink amount, draw order and soak time. They are drawn on canvas as each section scrolls into view.
+- **Ink-wash panels.** The About section's wash is generated in a Web Worker, so the bleeding edges and the spill animation never block scrolling.
+- **Scroll-driven scenes.** Skills appears on a hanging scroll that unrolls as you scroll, and the Leadership timeline is a brush line that draws itself down the page.
+- **Ambient soundscape (opt-in).** Each part of the page has its own track, and the tracks crossfade as you scroll. Playback runs through Web Audio gain nodes, so fades are smooth on iOS too.
+- **Smooth scrolling** with [Lenis](https://lenis.darkroom.engineering/).
+
+## Performance and accessibility
+
+- Animations stick to `transform` and `opacity` so they run on the compositor, and continuous effects pause when their section is off screen.
+- The paintings are WebP. Critical images and fonts are preloaded, and paintings and audio are served with cache headers in production.
+- All pages are prerendered as static HTML.
+- `prefers-reduced-motion` is respected throughout: parallax, drifting and drawing animations are replaced with static or simple fade-in versions.
+- Decorative artwork is hidden from screen readers. Headings and landmarks stay semantic, and the site name is announced in full.
+- Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) are set in `next.config.ts`.
+
+## Tech stack
+
+| Area      | Tools                                                                |
+| --------- | -------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router, Turbopack), React 19                         |
+| Language  | TypeScript                                                           |
+| Styling   | CSS Modules, Tailwind CSS (base reset)                               |
+| Motion    | CSS animations, Canvas 2D, Web Workers, Lenis                        |
+| Audio     | Web Audio API                                                        |
+| Fonts     | Sporting Grotesque (self-hosted), Manrope and Allura via `next/font` |
+| Tooling   | ESLint, Prettier                                                     |
+
+## Getting started
+
+You need [Node.js](https://nodejs.org/) 20 or later.
 
 ```bash
+git clone https://github.com/Rajindu-Amithirigala/Portfolio.git
+cd Portfolio
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command         | What it does                  |
+| --------------- | ----------------------------- |
+| `npm run dev`   | Starts the development server |
+| `npm run build` | Builds the production site    |
+| `npm run start` | Serves the production build   |
+| `npm run lint`  | Runs ESLint                   |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+src/
+  app/
+    layout.tsx          Fonts, metadata, structured data and the preloader's first-paint script
+    page.tsx            Puts the sections together, top to bottom
+    not-found.tsx       404 page
+    fonts/              Self-hosted display font
+  components/ink/
+    Preloader.tsx       Torii-gate intro
+    InkHero.tsx         Hero landscape and name
+    HeroStage.tsx       Pins the hero while About washes over it
+    About.tsx           Ink-wash panel (generated by wash.worker.ts)
+    Education.tsx
+    Skills.tsx          Hanging scroll
+    Projects.tsx        Projects along a pine tree
+    Leadership.tsx      Brush-line timeline with lanterns
+    Footer.tsx          River landscape footer
+    InkNav.tsx          Navigation
+    Soundscape.tsx      Ambient audio
+    SmoothScroll.tsx    Lenis setup
+    inkPainting.ts      Canvas renderer for the self-drawing paintings
+public/
+  ink/                  Paintings and painting data (WebP)
+  audio/                Soundscape tracks
+  shots/                Project screenshots
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`npm run build` builds the site to static pages, and `npm run start` serves the build with Next.js. Any host that runs Node.js can serve it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Credits
 
-## Deploy on Vercel
+- Fonts: [Sporting Grotesque](https://www.velvetyne.fr/fonts/sporting-grotesque/) (SIL Open Font License), plus [Manrope](https://fonts.google.com/specimen/Manrope) and [Allura](https://fonts.google.com/specimen/Allura) from Google Fonts.
+- The footer layout was inspired by the Blue Heritage site by Watermelon studio.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+© Rajindu Amithirigala. All rights reserved. The source code is shared for viewing. The CV and written content may not be reused without permission.
