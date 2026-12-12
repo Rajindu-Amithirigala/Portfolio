@@ -95,4 +95,4 @@ public/
 
 ## License
 
-© Rajindu Amithirigala. All rights reserved. The source code is shared for viewing. The CV and written content may not be reused without permission.
+© Rajindu Amithirigala. All rights reserved. The source code is shared for viewing only and may not be reused without permission. See [LICENSE](LICENSE) for details.

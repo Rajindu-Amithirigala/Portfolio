@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
-import { Allura, Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { INTRO_SCRIPT } from "@/components/ink/intro";
 
-const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
-// a thin script for the surname, signed across the hero name
-const accent = Allura({ subsets: ["latin"], weight: "400", variable: "--font-accent", display: "swap" });
+// All fonts are self-hosted (OFL, latin subsets from Fontsource), so builds and the
+// dev server never depend on reaching Google Fonts.
+// Manrope (variable, 200-800) for body text
+const body = localFont({
+  src: "./fonts/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
+  variable: "--font-body",
+  display: "swap",
+});
+// Allura, a thin script for the surname signed across the hero name
+const accent = localFont({
+  src: "./fonts/allura-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--font-accent",
+  display: "swap",
+});
 // Sporting Grotesque (free, OFL), the display face d-a-d.gr uses: self-hosted and
 // preloaded, with a size-matched fallback so nothing shifts when it swaps in
 const display = localFont({
