@@ -10,10 +10,29 @@ import Footer from "@/components/ink/Footer";
 import SmoothScroll from "@/components/ink/SmoothScroll";
 import Soundscape from "@/components/ink/Soundscape";
 import Preloader from "@/components/ink/Preloader";
+import { SITE_URL } from "@/lib/site";
+
+/** structured data so search engines know whose site this is */
+const PERSON = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Rajindu Amithirigala",
+  url: SITE_URL,
+  jobTitle: "Software Engineering Student",
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "Informatics Institute of Technology (IIT), affiliated with the University of Westminster",
+  },
+  address: { "@type": "PostalAddress", addressLocality: "Colombo", addressCountry: "LK" },
+  sameAs: ["https://github.com/Rajindu-Amithirigala", "https://www.linkedin.com/in/rajindu-amithirigala"],
+};
+// "<" escaped so the JSON can never close the script tag early
+const PERSON_JSON = JSON.stringify(PERSON).replace(/</g, "\\u003c");
 
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: PERSON_JSON }} />
       <Preloader />
       <SmoothScroll />
       <InkNav />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { INTRO_SCRIPT } from "@/components/ink/intro";
+import { SITE_URL } from "@/lib/site";
 
 // All fonts are self-hosted (OFL, latin subsets from Fontsource), so builds and the
 // dev server never depend on reaching Google Fonts.
@@ -29,32 +30,23 @@ const display = localFont({
 });
 
 const DESCRIPTION =
-  "Rajindu Amithirigala: Software Engineering student at the University of Westminster (IIT) in Colombo, building across the web, machine learning and security.";
+  "Software Engineering undergraduate at the University of Westminster (IIT) in Colombo, building across the web, machine learning and security.";
+const TITLE = "Rajindu Amithirigala — Software Engineer";
 
 export const metadata: Metadata = {
-  title: "Rajindu Amithirigala — Software Engineering Student",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    title: "Rajindu Amithirigala",
+    url: "/",
+    title: TITLE,
     description: DESCRIPTION,
     siteName: "Rajindu Amithirigala",
+    locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title: "Rajindu Amithirigala", description: DESCRIPTION },
-};
-
-/** structured data so search engines know whose site this is */
-const PERSON = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Rajindu Amithirigala",
-  jobTitle: "Software Engineering Student",
-  affiliation: {
-    "@type": "CollegeOrUniversity",
-    name: "Informatics Institute of Technology (University of Westminster)",
-  },
-  address: { "@type": "PostalAddress", addressLocality: "Colombo", addressCountry: "LK" },
-  sameAs: ["https://github.com/Rajindu-Amithirigala", "https://www.linkedin.com/in/rajindu-amithirigala"],
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -64,10 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
-      <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
