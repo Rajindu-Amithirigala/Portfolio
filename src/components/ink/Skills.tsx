@@ -12,7 +12,7 @@ const GROUPS: { label: string; items: string[] }[] = [
   },
   {
     label: "Data & ML",
-    items: ["Pandas", "NumPy", "scikit-learn", "Ensemble models", "Matplotlib", "Jupyter", "Colab", "Conda"],
+    items: ["Pandas", "NumPy", "scikit-learn", "Matplotlib", "Jupyter", "Colab", "Conda"],
   },
   { label: "Vision & desktop", items: ["OpenCV", "MediaPipe", "Tkinter"] },
   { label: "Databases", items: ["MySQL", "MariaDB"] },
@@ -22,7 +22,7 @@ const GROUPS: { label: string; items: string[] }[] = [
       "Git",
       "GitHub",
       "Docker",
-      "Kubernetes",
+      "Vercel",
       "Kali Linux",
       "Visual Studio",
       "IntelliJ IDEA",
