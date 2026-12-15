@@ -129,14 +129,6 @@
   padding-bottom: var(--pad);
   margin-bottom: var(--pad);
 }
-.eyebrow {
-  font-family: var(--font-label), ui-monospace, monospace;
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #5f5a54;
-}
 .title {
   margin: 0.5em 0 0;
   font-family: var(--font-display), system-ui, sans-serif;
@@ -145,17 +137,16 @@
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
-.eyebrow, .title {
+.title {
   opacity: 0;
   translate: 0 0.8rem;
   transition: opacity 0.3s ease, translate 0s 0.3s;
 }
-.cardOn .eyebrow, .cardOn .title {
+.cardOn .title {
   opacity: 1;
   translate: 0 0;
   transition: opacity 0.8s ease, translate 1s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
-.cardOn .eyebrow { transition-delay: 0.3s; }
 .cardOn .title { transition-delay: 0.38s; }
 
 /* ---------- the boxes inside ---------- */
@@ -386,10 +377,10 @@
   .item:hover .seal { animation: none; }
   .sheet { clip-path: none !important; transition: none !important; }
   .roller { translate: none !important; transition: none !important; }
-  .frame, .card::before, .eyebrow, .title, .rule, .kind, .name, .desc, .foot {
+  .frame, .card::before, .title, .rule, .kind, .name, .desc, .foot {
     transition: none !important;
   }
   .frame, .rule { scale: 1 1 !important; }
   .card::before { opacity: 0.85; }
-  .eyebrow, .title, .kind, .name, .desc, .foot { opacity: 1; translate: none; }
+  .title, .kind, .name, .desc, .foot { opacity: 1; translate: none; }
 }

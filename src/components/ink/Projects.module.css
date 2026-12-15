@@ -76,14 +76,6 @@
   margin: 0 auto clamp(1rem, 4vh, 3rem);
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
-.eyebrow {
-  font-family: var(--font-label), ui-monospace, monospace;
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #5f5a54;
-}
 .title {
   margin: 0.5em 0 0;
   font-family: var(--font-display), system-ui, sans-serif;

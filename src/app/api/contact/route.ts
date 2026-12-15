@@ -21,7 +21,6 @@
 
 const DEFAULT_TO = "rajinduamithirigala2007@gmail.com";
 const DEFAULT_FROM = "Portfolio contact <onboarding@resend.dev>";
-const TOPICS = ["A project", "A role", "Just saying hi"] as const;
 const LIMITS = { name: 100, email: 200, message: 5000 };
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
@@ -65,7 +64,6 @@ export async function POST(request: Request) {
   const name = clean(body.name, LIMITS.name).replace(/\s+/g, " ");
   const email = clean(body.email, LIMITS.email).replace(/\s+/g, "");
   const message = clean(body.message, LIMITS.message);
-  const topic = TOPICS.find((t) => t === body.topic); // optional: the form no longer asks
 
   const errors: Record<string, string> = {};
   if (!name) errors.name = "Please add your name.";
@@ -87,8 +85,8 @@ export async function POST(request: Request) {
       from: process.env.CONTACT_FROM || DEFAULT_FROM,
       to: [process.env.CONTACT_TO || DEFAULT_TO],
       reply_to: email,
-      subject: `${topic ? `${topic}: a` : "A"} message from ${name}`,
-      text: `${message}\n\n-\n${name} <${email}>${topic ? `\nAbout: ${topic}` : ""}\nSent from the contact form on your portfolio.`,
+      subject: `A message from ${name}`,
+      text: `${message}\n\n-\n${name} <${email}>\nSent from the contact form on your portfolio.`,
     }),
   }).catch(() => null);
 

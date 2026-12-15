@@ -23,14 +23,6 @@
   position: sticky;
   top: max(7rem, 18svh);
 }
-.eyebrow {
-  font-family: var(--font-label), ui-monospace, monospace;
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #5f5a54;
-}
 .title {
   margin: 0.5em 0 0;
   font-family: var(--font-display), system-ui, sans-serif;
