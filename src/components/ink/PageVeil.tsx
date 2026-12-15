@@ -9,7 +9,8 @@ import styles from "./PageVeil.module.css";
  * the same paper haze and drifting mist rise over the screen, the page moves to
  * the target underneath while it's covered, and the mist then thins and drifts
  * off to show the section. It reuses HeroStage's styles, driven by time here
- * instead of by scroll.
+ * instead of by scroll. Mounted in the root layout, so it stays over the screen
+ * while a whole page changes (a case study, the privacy notice) underneath.
  */
 
 const COVER_MS = 950;
@@ -18,11 +19,13 @@ const CLEAR_MS = 1150;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-type Run = (jump: () => void) => void;
+/** what to do while covered; a promise (a page change) holds the cover until it settles */
+type Jump = () => void | Promise<void>;
+type Run = (jump: Jump) => void;
 let runVeil: Run | null = null;
 
 /** cover the page, call jump() while it's hidden, then clear; false if there's no veil mounted */
-export function veilTo(jump: () => void): boolean {
+export function veilTo(jump: Jump): boolean {
   if (!runVeil) return false;
   runVeil(jump);
   return true;
@@ -36,7 +39,7 @@ export default function PageVeil() {
     if (!el) return;
     let raf = 0;
     let busy = false;
-    let pending: (() => void) | null = null;
+    let pending: Jump | null = null;
 
     const set = (t: number, out: number) => {
       el.style.setProperty("--t", t.toFixed(4));
@@ -55,23 +58,32 @@ export default function PageVeil() {
       document.documentElement.dataset.veil = ""; // SmoothScroll ignores the wheel meanwhile
       const start = performance.now();
       let jumped = false;
+      let settled = false; // the jump has finished (at once, or when its page has opened)
+      let clearFrom = 0; // when the mist starts to thin
+      const run = (j: Jump) => {
+        settled = false;
+        Promise.resolve(j())
+          .catch(() => {})
+          .then(() => (settled = true));
+      };
       const frame = (now: number) => {
         const ms = now - start;
         if (ms < COVER_MS) {
           set(ease(clamp01(ms / COVER_MS)), 0);
-        } else if (ms < COVER_MS + HOLD_MS) {
+        } else if (!clearFrom) {
           set(1, 0);
           if (!jumped) {
             jumped = true;
-            pending?.();
+            if (pending) run(pending);
             pending = null;
           }
+          if (settled && ms >= COVER_MS + HOLD_MS) clearFrom = now;
         } else {
           if (pending) {
-            pending(); // clicked again while covered
+            run(pending); // clicked again while covered
             pending = null;
           }
-          const out = ease(clamp01((ms - COVER_MS - HOLD_MS) / CLEAR_MS));
+          const out = ease(clamp01((now - clearFrom) / CLEAR_MS));
           set(1, out);
           if (out >= 1) {
             el.classList.remove(styles.active);

@@ -10,7 +10,6 @@ import Contact from "@/components/ink/Contact";
 import OtherProjects from "@/components/ink/OtherProjects";
 import Footer from "@/components/ink/Footer";
 import SmoothScroll from "@/components/ink/SmoothScroll";
-import PageVeil from "@/components/ink/PageVeil";
 import Soundscape from "@/components/ink/Soundscape";
 import Preloader from "@/components/ink/Preloader";
 import { SITE_URL } from "@/lib/site";
@@ -38,7 +37,6 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: PERSON_JSON }} />
       <Preloader />
       <SmoothScroll />
-      <PageVeil />
       <InkNav />
       <Soundscape />
       <main>

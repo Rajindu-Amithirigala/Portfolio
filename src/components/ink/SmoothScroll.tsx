@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { veilTo } from "./PageVeil";
@@ -59,8 +60,12 @@ function landing(target: HTMLElement | null): number {
   return Math.max(0, y);
 }
 
+/** the site's other pages, opened under the mist (a case study, the privacy notice) */
+const VEILED_PAGE = /^\/(work\/[\w-]+|privacy)\/?$/;
+
 /** Eased, inertial page scrolling (Lenis). Off for reduced motion. */
 export default function SmoothScroll() {
+  const router = useRouter();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({
@@ -81,16 +86,40 @@ export default function SmoothScroll() {
     // is covered by the hero's mist (PageVeil), jumped under cover, then revealed,
     // so it never scrolls through every section on the way
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const onClick = (e: MouseEvent) => {
+    // links to another page of the site. Caught on the way down (capture, on window),
+    // before Next's <Link> handles them: the glide stops at once, or its last frames
+    // would scroll the next page down after it opens; and a case study or the privacy
+    // notice opens under the mist, like a jump across this page.
+    const onPageLink = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      // a link to another page of the site (a case study): stop the glide at once, or
-      // its last frames would carry on scrolling the next page down after it opens.
-      // Checked before defaultPrevented: Next's <Link> has always prevented it by now.
-      if ((e.target as Element | null)?.closest?.("a[href^='/']:not([href^='/#'])")) {
-        lenis.stop();
-        return;
-      }
-      if (e.defaultPrevented) return;
+      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href^='/']:not([href^='/#'])");
+      if (!link) return;
+      lenis.stop();
+      const href = link.getAttribute("href") ?? "";
+      if (link.target === "_blank" || link.hasAttribute("download") || !VEILED_PAGE.test(href)) return;
+      router.prefetch(href);
+      const open = () =>
+        new Promise<void>((done) => {
+          router.push(href, { scroll: false });
+          const since = performance.now();
+          // hold the mist until the new page is up, then put it at its top
+          const wait = () => {
+            if (location.pathname.replace(/\/$/, "") !== href.replace(/\/$/, "") && performance.now() - since < 8000) {
+              requestAnimationFrame(wait);
+              return;
+            }
+            window.scrollTo(0, 0);
+            requestAnimationFrame(() => done());
+          };
+          requestAnimationFrame(wait);
+        });
+      if (!veilTo(open)) return;
+      e.preventDefault();
+      e.stopPropagation(); // Next's <Link> never sees it: the page changes under the mist instead
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href^='#']");
       if (!a) return;
       const hash = a.getAttribute("href") ?? "";
@@ -102,11 +131,13 @@ export default function SmoothScroll() {
       if (screens > 1.2 && veilTo(() => lenis.scrollTo(target === 0 ? 0 : landing(target), { immediate: true, force: true }))) return;
       lenis.scrollTo(y, { duration: Math.min(1.6, 0.9 + screens * 0.3), easing: ease, force: true });
     };
+    window.addEventListener("click", onPageLink, true);
     document.addEventListener("click", onClick);
     return () => {
+      window.removeEventListener("click", onPageLink, true);
       document.removeEventListener("click", onClick);
       lenis.destroy();
     };
-  }, []);
+  }, [router]);
   return null;
 }

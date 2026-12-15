@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { INTRO_SCRIPT } from "@/components/ink/intro";
+import PageVeil from "@/components/ink/PageVeil";
 import { SITE_URL } from "@/lib/site";
 
 // All fonts are self-hosted (OFL, latin subsets from Fontsource), so builds and the
@@ -65,7 +66,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* the mist that covers jumps: across the home page, and from page to page */}
+        <PageVeil />
+      </body>
     </html>
   );
 }
