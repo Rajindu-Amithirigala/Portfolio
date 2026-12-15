@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import styles from "./Projects.module.css";
 import { inkCanvas, type InkMask } from "./inkPainting";
 
@@ -60,6 +61,8 @@ type Project = {
   desc: string;
   tags: string[];
   link: { href: string; label: string };
+  /** a case study page on this site, linked beside the outside link */
+  study?: string;
   /** a screenshot for the laptop screen (in public/, about 5:3), once there is one */
   shot?: string;
   /** scenes peeking out from behind the card */
@@ -75,7 +78,8 @@ const PROJECTS: Project[] = [
     title: "Flood prediction model",
     desc: "An early-warning model for floods on Sri Lanka's Kelani River. I built the dataset from scratch: 2,094 water-level reports from the Disaster Management Centre, parsed into 11,430 readings across seven stations and labelled against the official flood thresholds, then joined with NASA rainfall data to predict floods up to 24 hours ahead.",
     tags: ["Python", "Pandas", "scikit-learn", "Jupyter"],
-    link: { href: `${GH}/Flood_Prediction_Model`, label: "View on GitHub" },
+    link: { href: `${GH}/Flood_Prediction_Model`, label: "GitHub" },
+    study: "/work/flood-prediction",
     shot: "/shots/flood.webp",
     scenes: [
       { scene: "falls", width: "58%", right: "-30%", bottom: "calc(100% - 5rem)" },
@@ -93,8 +97,9 @@ const PROJECTS: Project[] = [
     tags: ["Python", "scikit-learn", "XGBoost", "Pandas"],
     link: {
       href: `${GH}/Malicious_URL_Detection_Model`,
-      label: "View on GitHub",
+      label: "GitHub",
     },
+    study: "/work/malicious-url-detection",
     shot: "/shots/malicious-url.webp",
     scenes: [
       { scene: "fort", width: "38%", left: "-12%", bottom: "calc(100% - 1.5rem)" },
@@ -109,7 +114,8 @@ const PROJECTS: Project[] = [
     title: "YarnOS",
     desc: "A computer-vision quality-control and operating system for apparel factories, built by our team at Opti5 Labs and validated and supported by MAS Holdings and Velona. I'm the team's project manager: I run our Agile sprints and work with factory engineers on what the floor actually needs.",
     tags: ["Computer vision", "Agile", "Project management"],
-    link: { href: "https://yarn-os.com", label: "Visit yarn-os.com" },
+    link: { href: "https://yarn-os.com", label: "yarn-os.com" },
+    study: "/work/yarnos",
     shot: "/shots/yarnos.webp",
     scenes: [
       { scene: "pagoda", width: "60%", left: "-30%", bottom: "calc(100% - 2.5rem)" },
@@ -621,12 +627,22 @@ export default function Projects({ children }: { children?: React.ReactNode }) {
                     ))}
                   </ul>
                 </div>
-                <a className={styles.link} href={p.link.href} target="_blank" rel="noopener noreferrer">
-                  <span>{p.link.label}</span>
-                  <span className={styles.arrow} aria-hidden>
-                    ↗
-                  </span>
-                </a>
+                <div className={styles.links}>
+                  {p.study && (
+                    <Link className={`${styles.link} ${styles.study}`} href={p.study}>
+                      <span>Case study</span>
+                      <span className={styles.arrow} aria-hidden>
+                        →
+                      </span>
+                    </Link>
+                  )}
+                  <a className={styles.link} href={p.link.href} target="_blank" rel="noopener noreferrer">
+                    <span>{p.link.label}</span>
+                    <span className={styles.arrow} aria-hidden>
+                      ↗
+                    </span>
+                  </a>
+                </div>
               </div>
             </div>
           </article>

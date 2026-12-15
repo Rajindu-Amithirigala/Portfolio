@@ -364,6 +364,12 @@
 .link:hover { color: #9e3226; }
 .link:hover .arrow { translate: 0.2rem -0.2rem; }
 .link:focus-visible { outline: 2px solid #9e3226; outline-offset: -6px; }
+/* the link row: one link, or a case study and the outside link side by side */
+.links { display: flex; }
+.links .link { flex: 1; }
+.study { color: #9e3226; border-right: 1px solid rgba(42, 39, 36, 0.2); }
+.study .arrow { transition: translate 0.3s ease; }
+.study:hover .arrow { translate: 0.25rem 0; }
 
 /* ---------- small screens: branch above, card below ---------- */
 @media (max-width: 900px) {

@@ -83,6 +83,12 @@ export default function SmoothScroll() {
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // a link to another page of the site (a case study): stop the glide at once, or
+      // its last frames would carry on scrolling the next page down after it opens
+      if ((e.target as Element | null)?.closest?.("a[href^='/']:not([href^='/#'])")) {
+        lenis.stop();
+        return;
+      }
       const a = (e.target as Element | null)?.closest?.("a[href^='#']");
       if (!a) return;
       const hash = a.getAttribute("href") ?? "";
