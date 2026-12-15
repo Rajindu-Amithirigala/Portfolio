@@ -100,8 +100,7 @@
    the ink reach the glyph tops, which rise above the tight line box. */
 .nameFirst { display: block; }
 /* the surname signed in a thin, pale-grey script across the right end of
-   RAJINDU, like a signature on the painting. A thin paper halo separates it
-   from the darker letters underneath. It sits outside the h1 (whose multiply
+   RAJINDU, like a signature on the painting. It sits outside the h1 (whose multiply
    blend would darken it into them), so it fades in by itself,
    in step with the name's sweep. */
 .nameLast {
@@ -114,11 +113,7 @@
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
-  color: #a7a39d; /* a pale ink-wash grey, like the far hills */
-  text-shadow:
-    0 0 1px #f4f2ee,
-    0 0 3px #f4f2ee,
-    0 0 7px rgba(244, 242, 238, 0.8);
+  color: #c6c2bb; /* a pale ink-wash grey, like the far hills: light enough to read over RAJINDU */
   opacity: 0;
   filter: blur(6px);
 }
