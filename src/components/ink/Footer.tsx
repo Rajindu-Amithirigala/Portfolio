@@ -22,14 +22,15 @@ const EXPLORE = [
   { label: "Education", href: "#education" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
-  { label: "Leadership", href: "#leadership" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
 ];
 const WORK = [
   { label: "Flood prediction model", href: `${GH}/Flood_Prediction_Model` },
   { label: "Malicious URL detection", href: `${GH}/Malicious_URL_Detection_Model` },
   { label: "YarnOS", href: "https://yarn-os.com" },
   { label: "CamRead", href: `${GH}/CamRead-Hand_gesture_recognition` },
-  { label: "CashEase", href: `${GH}/CashEase-Cash_Management_Application` },
+  { label: "EMRA", href: `${GH}/EMRA` },
 ];
 const CONNECT = [
   { label: "GitHub", href: GH },
@@ -352,7 +353,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer id="contact" className={styles.footer}>
+    <footer id="footer" className={styles.footer}>
       {/* on wide screens the text sits in the open sky between the falls and the plum tree */}
       <div className={styles.stage}>
         <div className={styles.top}>
@@ -446,6 +447,7 @@ export default function Footer() {
 
       <div className={styles.bottom}>
         <p>© 2026 Rajindu Amithirigala</p>
+        <a href="/privacy">Privacy</a>
       </div>
     </footer>
   );

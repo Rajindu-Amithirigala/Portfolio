@@ -22,6 +22,15 @@ const accent = localFont({
 });
 // Sporting Grotesque (free, OFL), the display face d-a-d.gr uses: self-hosted and
 // preloaded, with a size-matched fallback so nothing shifts when it swaps in
+// the small uppercase labels: dates, kinds, eyebrows, links
+const label = localFont({
+  src: [
+    { path: "./fonts/dm-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/dm-mono-latin-500-normal.woff2", weight: "500" },
+  ],
+  variable: "--font-label",
+  display: "swap",
+});
 const display = localFont({
   src: "./fonts/sporting-grotesque-latin-400-normal.woff2",
   weight: "400",
@@ -52,7 +61,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // the intro script may add data-preload to <html> before React hydrates
-    <html lang="en" className={`${body.variable} ${display.variable} ${accent.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${body.variable} ${display.variable} ${accent.variable} ${label.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>

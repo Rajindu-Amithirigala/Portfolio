@@ -48,7 +48,7 @@ const MIST_FROM = 0.04;
 const MASTER_FADE = 1.2;
 
 function currentZone(): Zone {
-  const footer = document.getElementById("contact");
+  const footer = document.getElementById("footer");
   if (footer && footer.getBoundingClientRect().top < window.innerHeight * 0.5) return "footer";
   const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
   if (stage) {

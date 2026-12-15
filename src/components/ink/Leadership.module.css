@@ -69,6 +69,7 @@
   top: clamp(5rem, 16vh, 9rem);
 }
 .eyebrow {
+  font-family: var(--font-label), ui-monospace, monospace;
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.24em;
@@ -131,21 +132,51 @@
   left: 0;
   top: 0.4rem;
   width: 2.25rem;
-  height: calc(100% - 0.4rem);
   overflow: visible;
   pointer-events: none;
-  /* drawn down as you scroll: --p (0..1) is how far the brush has got */
-  --p: 0;
-  clip-path: inset(-1rem -1rem calc((1 - var(--p)) * 100%) -1rem);
+  /* drawn along its length as you scroll (see drawCord) */
 }
-.line path {
+/* the cord: a soft vermilion, like the knotted silk cord in the picture, with a
+   fine lighter strand along it so it reads as twisted cord rather than a line */
+.cord, .cordShine, .cordFine, .cordTassel {
   fill: none;
-  stroke: #2a2724;
-  stroke-width: 2.4px;
   stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.85;
+  stroke-linejoin: round;
 }
+.cord { stroke: #c4352a; stroke-width: 2.3px; }
+/* short darker slants along it, as the turns of a twisted cord */
+.cordTwist {
+  fill: none;
+  stroke: #7d1d14;
+  stroke-width: 2.3px;
+  stroke-dasharray: 1 2.4;
+  stroke-linecap: butt;
+  opacity: 0.42;
+}
+/* a fine lit strand, slightly broken, catching the light */
+.cordShine {
+  fill: none;
+  stroke: #f6b3a3;
+  stroke-width: 0.7px;
+  stroke-dasharray: 9 2 4 3;
+  opacity: 0.6;
+}
+/* the mask stroke that uncovers it, wide enough to cover the cord */
+.cordReveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the knot, bead and tassel ease in once the cord reaches them */
+.knot { opacity: 0; transition: opacity 0.6s ease; }
+.knotOn { opacity: 1; }
+.cordFine { stroke: #c9382c; stroke-width: 1.1px; opacity: 0.88; }
+.cordBead { fill: #c9382c; }
+.cordTassel { stroke: #c9382c; stroke-width: 0.9px; opacity: 0.8; }
+/* room under the last role for the knot and tassel */
+.path { padding-bottom: 8rem; }
 
 .list {
   margin: 0;
@@ -189,12 +220,13 @@
   to { rotate: 4deg; }
 }
 
-.when, .role, .org, .note {
+.when, .role, .org, .mark, .note {
   opacity: 0;
   translate: 0 0.8rem;
   transition: opacity 0.3s ease, translate 0s 0.3s;
 }
 .when {
+  font-family: var(--font-label), ui-monospace, monospace;
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.18em;
@@ -215,12 +247,84 @@
   letter-spacing: 0.02em;
   color: #5f5a54;
 }
+/* a small logo mark under the organisation's name */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  margin: 0.7rem 0 0;
+}
+.mark {
+  display: block;
+  width: auto; /* sized by its height, set on each */
+  max-width: 100%;
+}
 .note {
   max-width: 34rem;
   margin: 0.9rem 0 0;
   font-size: clamp(15px, 1.1vw, 17px);
   line-height: 1.6;
   color: #3a3631;
+}
+
+/* a photo from the event in a proper picture frame: a narrow moulding of dark,
+   lacquered wood with a soft bevel, a cream mat inside it with a fine bevelled
+   window, and the photo set into that. It hangs slightly off the page with a
+   soft shadow. The photo is warm-toned until hovered. */
+.frame {
+  position: relative;
+  width: 18rem;
+  max-width: 100%;
+  margin: 1.5rem 0 0;
+  padding: 0.6rem; /* the moulding */
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent 40%, rgba(0, 0, 0, 0.2)),
+    linear-gradient(90deg, #2c2420, #3a2f28 50%, #2a221e);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 240, 220, 0.12), /* the lit edge of the moulding */
+    inset 0 0 0 3px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.5),
+    0 14px 26px -14px rgba(30, 20, 12, 0.55),
+    0 4px 8px -4px rgba(30, 20, 12, 0.3);
+  opacity: 0;
+  translate: 0 0.9rem;
+  transition: opacity 0.3s ease, translate 0s 0.3s;
+}
+/* the mat: cream board, with a little shadow cast by the frame onto it */
+.mat {
+  display: block;
+  padding: 0.85rem;
+  background: #f3eee4;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+/* the photo in the mat's window, with the window's fine white bevel round it */
+.print {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fbf8f2, 0 0 0 2px rgba(0, 0, 0, 0.12);
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.55) saturate(0.7) contrast(1.04);
+  scale: 1.06;
+  transition: filter 0.6s ease, scale 0.3s ease;
+}
+/* a light warm wash over the print, lifted on hover */
+.print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(236, 218, 186, 0.12), rgba(140, 88, 40, 0.12));
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
 }
 
 /* the line reaches it: the lantern drops onto it, then the words */
@@ -254,7 +358,7 @@
   pointer-events: none;
 }
 .on .lantern::after { opacity: 1; transition: opacity 1.4s ease 0.5s; }
-.on .when, .on .role, .on .org, .on .note {
+.on .when, .on .role, .on .org, .on .mark, .on .note {
   opacity: 1;
   translate: 0 0;
   transition: opacity 0.8s ease, translate 1s cubic-bezier(0.2, 0.7, 0.1, 1);
@@ -262,7 +366,35 @@
 .on .when { transition-delay: 0.12s; }
 .on .role { transition-delay: 0.2s; }
 .on .org { transition-delay: 0.28s; }
+/* logos are grey until the entry is hovered, then ease into their colours (as in Education) */
+.mark { filter: grayscale(1) contrast(0.9); }
+.on .mark {
+  opacity: 0.6;
+  transition: opacity 0.8s ease 0.32s, translate 1s cubic-bezier(0.2, 0.7, 0.1, 1) 0.32s, filter 0.6s ease;
+}
+.on:hover .mark {
+  opacity: 1;
+  filter: grayscale(0) contrast(1);
+  transition: opacity 0.6s ease, translate 1s cubic-bezier(0.2, 0.7, 0.1, 1), filter 0.6s ease;
+}
 .on .note { transition-delay: 0.36s; }
+
+/* the frame comes in just after the words */
+.on .frame {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.8s ease 0.42s, translate 1s cubic-bezier(0.2, 0.7, 0.1, 1) 0.42s;
+}
+.on .print img {
+  scale: 1;
+  transition: filter 0.6s ease, scale 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) 0.3s;
+}
+.on:hover .print img {
+  filter: none;
+  scale: 1.04;
+  transition: filter 0.6s ease, scale 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.on:hover .print::after { opacity: 0; }
 
 /* not enough width for three columns: the drawing steps out */
 @media (max-width: 1100px) {
@@ -275,5 +407,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bough, .string, .lantern, .lantern::after, .lanternGlow, .when, .role, .org, .note { transition: none !important; animation: none !important; }
+  .bough, .string, .lantern, .lantern::after, .lanternGlow, .when, .role, .org, .mark, .note, .frame, .print img { transition: none !important; animation: none !important; }
+  .frame { opacity: 1; translate: none; }
+  .print img { scale: 1; }
 }

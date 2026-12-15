@@ -97,7 +97,6 @@ export default function Skills() {
     <section ref={section} id="skills" className={styles.skills} aria-labelledby="skills-title">
       <div className={styles.pin}>
         <div className={styles.lead}>
-          <p className={styles.eyebrow}>Skills</p>
           <h2 id="skills-title" className={styles.title}>
             Tools of the trade
           </h2>

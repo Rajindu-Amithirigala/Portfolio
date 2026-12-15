@@ -24,6 +24,7 @@
   top: max(7rem, 18svh);
 }
 .eyebrow {
+  font-family: var(--font-label), ui-monospace, monospace;
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.24em;
@@ -188,6 +189,7 @@
 .end { grid-column: 1 / -1; margin-top: 0; }
 
 .dates {
+  font-family: var(--font-label), ui-monospace, monospace;
   margin: 0;
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -210,22 +212,34 @@
 .points {
   max-width: 34em;
   margin: 1rem 0 0;
-  padding: 0 0 0 1.1em;
+  padding: 0;
   font-size: 15px;
   line-height: 1.6;
   color: #55504a;
 }
-.points li + li { margin-top: 0.35rem; }
+
+/* school logo: grey until the entry is hovered, then eases into colour */
+.logo {
+  display: block;
+  width: auto;
+  margin: 1.25rem 0 0;
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.6;
+}
+.item:hover .logo {
+  filter: grayscale(0) contrast(1);
+  opacity: 1;
+}
 
 /* hover one, the others step back (as on the reference) */
 .list:has(.item:hover) .item:not(:hover) { opacity: 0.45; }
 
 /* ---------- reveal ---------- */
 .rule { scale: 0 1; }
-.dates, .itemTitle, .place, .points {
+.dates, .itemTitle, .place, .points, .logo {
   opacity: 0;
   translate: 0 16px;
-  transition: opacity 0.3s ease, translate 0s 0.3s;
+  transition: opacity 0.3s ease, translate 0s 0.3s, filter 0.6s ease;
 }
 .shown .rule { scale: 1 1; transition: scale 1.1s cubic-bezier(0.6, 0, 0.2, 1); }
 .shown .dates,
@@ -239,7 +253,16 @@
 .shown .dates { transition-delay: 0.25s; }
 .shown .itemTitle { transition-delay: 0.35s; }
 .shown .place { transition-delay: 0.45s; }
-.shown .points { transition-delay: 0.6s; }
+.shown .points { transition-delay: 0.65s; }
+.shown .logo {
+  opacity: 0.6;
+  translate: 0 0;
+  transition: opacity 0.9s ease 0.55s, translate 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) 0.55s, filter 0.6s ease;
+}
+.shown:hover .logo {
+  opacity: 1;
+  transition: opacity 0.6s ease, translate 1.1s cubic-bezier(0.2, 0.7, 0.1, 1), filter 0.6s ease;
+}
 
 @media (max-width: 900px) {
   .inner { display: block; }
@@ -252,4 +275,5 @@
   .landed .ripples ellipse, .landed .floating { animation: none; }
   .rule { scale: 1 1; }
   .dates, .itemTitle, .place, .points { opacity: 1; translate: none; transition: none !important; }
+  .logo { opacity: 0.6; translate: none; }
 }

@@ -13,7 +13,8 @@ const links = [
   { label: "Education", href: "#education" },
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
-  { label: "Leadership", href: "#leadership" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
 ];
 
 /** label that rolls up to a copy of itself on hover */
@@ -28,6 +29,46 @@ function Roll({ children }: { children: string }) {
 
 export default function InkNav() {
   const [open, setOpen] = useState(false);
+  // past the very top, the bar gathers into a small floating pill of paper
+  const [compact, setCompact] = useState(false);
+  // the section on screen, so its link can stay underlined
+  const [current, setCurrent] = useState<string | null>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setCompact(y > 40);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const sections = links
+      .map((l) => document.querySelector<HTMLElement>(l.href))
+      .filter((el): el is HTMLElement => !!el);
+    const seen = new Map<Element, boolean>();
+    // a section counts as current while it crosses a thin band across the middle of the screen
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+        const hit = sections.find((s) => seen.get(s));
+        setCurrent(hit ? `#${hit.id}` : null);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -37,10 +78,15 @@ export default function InkNav() {
   }, [open]);
 
   return (
-    <header className={`${styles.header} ${open ? styles.isOpen : ""}`}>
+    <header className={`${styles.header} ${open ? styles.isOpen : ""} ${compact ? styles.compact : ""}`}>
       <nav className={styles.nav} aria-label="Primary">
         {links.map((l) => (
-          <a key={l.href} href={l.href} className={styles.link}>
+          <a
+            key={l.href}
+            href={l.href}
+            className={`${styles.link} ${current === l.href ? styles.current : ""}`}
+            aria-current={current === l.href ? "location" : undefined}
+          >
             <Roll>{l.label}</Roll>
           </a>
         ))}

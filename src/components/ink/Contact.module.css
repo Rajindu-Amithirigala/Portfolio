@@ -1,0 +1,427 @@
+/* Contact: one clean card, after a simple "get in touch" layout. The ways to reach
+   me on the left; a plain form on the right with softly filled fields and a
+   full-width send button. The wanderer stands beside the card on wide screens. */
+.contact {
+  position: relative;
+  z-index: 1;
+  padding: clamp(4rem, 12vh, 8rem) 0 clamp(5rem, 14vh, 9rem);
+  color: #1e1e1e;
+}
+.inner {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+/* ---------- the card ---------- */
+.card {
+  --tick: 0.875rem; /* how far the frame lines run past the corners */
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  margin: var(--tick);
+  padding: clamp(1.75rem, 4.5vw, 3.75rem);
+  background: #f8f7f4;
+  box-shadow: 0 30px 60px -44px rgba(40, 30, 20, 0.3);
+}
+/* a faint wash of ink bleeding into the paper from the lower corner */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 100% 100%, rgba(42, 39, 36, 0.06), transparent 70%),
+    radial-gradient(30% 30% at 96% 92%, rgba(42, 39, 36, 0.05), transparent 70%),
+    radial-gradient(40% 35% at 0% 0%, rgba(158, 50, 38, 0.025), transparent 70%);
+}
+/* the pencil frame */
+.rule {
+  position: absolute;
+  z-index: 1;
+  background: #2a2724;
+  opacity: 0.8;
+  pointer-events: none;
+  transition: scale 0.3s ease;
+}
+.ruleT, .ruleB {
+  left: calc(var(--tick) * -1);
+  right: calc(var(--tick) * -1);
+  height: 1px;
+  scale: 0 1;
+}
+.ruleL, .ruleR {
+  top: calc(var(--tick) * -1);
+  bottom: calc(var(--tick) * -1);
+  width: 1px;
+  scale: 1 0;
+}
+.ruleT { top: 0; transform-origin: left; rotate: -0.15deg; }
+.ruleR { right: 0; transform-origin: top; rotate: 0.12deg; }
+.ruleB { bottom: 0; transform-origin: right; rotate: 0.1deg; left: calc(var(--tick) * -0.5); }
+.ruleL { left: 0; transform-origin: bottom; rotate: -0.08deg; opacity: 0.6; }
+
+/* ---------- the ways to reach me ---------- */
+.title {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(32px, 3.2vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+/* the looser pencil marks over the card, drawn in after the frame */
+.sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.sketch path {
+  fill: none;
+  stroke: #2a2724;
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.3s ease;
+}
+/* each mark's delay is set on it, so they follow one another */
+.on .sketch path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.intro {
+  max-width: 24rem;
+  margin: 1rem 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #5f5a54;
+}
+.details {
+  margin: clamp(1.75rem, 4vh, 2.5rem) 0 0;
+  display: grid;
+  gap: 1.4rem;
+}
+.detail dt {
+  font-size: 13px;
+  color: #8a847c;
+}
+.detail dd {
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1e1e1e;
+}
+/* the address stays on one line; it only shrinks a touch on the narrowest phones */
+.email {
+  white-space: nowrap;
+  font-size: min(16px, 3.9vw);
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s ease, color 0.25s ease;
+}
+.email:hover, .email:focus-visible { color: #9e3226; background-size: 100% 1px; }
+.copy {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid rgba(42, 39, 36, 0.2);
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: #8a847c;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+.copy:hover, .copy:focus-visible { border-color: #1e1e1e; color: #1e1e1e; }
+.time {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: #8a847c;
+  font-variant-numeric: tabular-nums;
+}
+/* small round link icons */
+.icons { gap: 0.6rem !important; margin-top: 0.6rem !important; }
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #1e1e1e;
+  color: #fbfaf7;
+  transition: background 0.25s ease, translate 0.25s ease;
+}
+.icon svg { width: 1rem; height: 1rem; fill: currentColor; }
+.icon:hover, .icon:focus-visible { background: #9e3226; translate: 0 -2px; }
+.icon:focus-visible { outline: 2px solid #9e3226; outline-offset: 2px; }
+
+/* ---------- the form ---------- */
+.form, .thanks { display: grid; gap: 1.25rem; }
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.field { display: block; }
+.fieldLabel {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-size: 14px;
+  color: #2a2724;
+}
+/* each field sits in its own subtle pencil box: no fill, just lines on the paper */
+.box {
+  position: relative;
+  display: block;
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px; /* 16px keeps phones from zooming in */
+  line-height: 1.5;
+  color: #1e1e1e;
+  outline: none;
+  transition: background 0.3s ease;
+}
+.field textarea { resize: vertical; min-height: 9.5rem; }
+.field input::placeholder, .field textarea::placeholder { color: #a39d94; }
+.field input:hover, .field textarea:hover { background: rgba(42, 39, 36, 0.018); }
+.field input:focus, .field textarea:focus { background: rgba(255, 255, 255, 0.45); }
+.sketchBox {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sketchBox path {
+  fill: none;
+  stroke: #2a2724;
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.3s ease;
+}
+/* drawn in with a wipe from the left once the section is on screen (a little past
+   the edges, so the overshooting lines show too) */
+.sketchBox {
+  opacity: 0.45;
+  clip-path: inset(-20px 100% -20px -20px);
+  transition: opacity 0.3s ease, clip-path 0.3s ease;
+}
+.on .sketchBox {
+  clip-path: inset(-20px -20px -20px -20px);
+  transition: opacity 0.3s ease, clip-path 1s cubic-bezier(0.6, 0, 0.2, 1) 0.6s;
+}
+/* focused: the pencil inks in vermilion */
+.box:hover .sketchBox { opacity: 0.65; }
+.box:focus-within .sketchBox { opacity: 0.9; }
+.box:focus-within .sketchBox path { stroke: #9e3226; }
+.box:has(.bad) .sketchBox { opacity: 0.8; }
+.box:has(.bad) .sketchBox path { stroke: #b0402f; }
+.err {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 13px;
+  color: #9e3226;
+}
+
+/* the honeypot: off screen, out of the tab order */
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* the buttons: as the footer's Back to top (and the nav's Download CV): dark and
+   square, a small mono label that rolls up to a second copy on hover, and an
+   arrow behind a thin rule. Book a call is the same in outline. */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border: 1px solid #0b0b0c;
+  border-radius: 0;
+  font-family: var(--font-label), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.send { background: #0b0b0c; color: #f3f1ec; }
+.send:hover, .send:focus-visible { background: #3a3631; border-color: #3a3631; }
+.send:disabled { cursor: progress; opacity: 0.75; }
+.book { background: transparent; color: #0b0b0c; }
+.book:hover, .book:focus-visible { background: #0b0b0c; color: #f3f1ec; }
+.btn:focus-visible { outline: 2px solid #9e3226; outline-offset: 3px; }
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.2;
+}
+.roll > span { display: block; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
+.roll > span:last-child { position: absolute; left: 0; top: 100%; }
+.btn:hover .roll > span, .btn:focus-visible .roll > span { transform: translateY(-100%); }
+.arrow {
+  display: inline-block;
+  padding-left: 10px;
+  border-left: 1px solid currentColor;
+  border-left-color: color-mix(in srgb, currentColor 30%, transparent);
+  transition: transform 0.3s;
+}
+.send:hover .arrow, .send:focus-visible .arrow { transform: translateX(3px); }
+.book:hover .arrow, .book:focus-visible .arrow { transform: translate(2px, -2px); }
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #8a847c;
+}
+.note a {
+  color: #5f5a54;
+  text-underline-offset: 0.2em;
+  transition: color 0.25s ease;
+}
+.note a:hover, .note a:focus-visible { color: #9e3226; }
+.notice {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: rgba(158, 50, 38, 0.07);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3a3631;
+}
+.notice a { color: #9e3226; }
+
+.thanks { align-content: center; min-height: 100%; }
+.thanksTitle {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.thanksText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #5f5a54;
+}
+.again {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: #9e3226;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+/* ---------- reveal ---------- */
+.card {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: opacity 0.3s ease, translate 0s 0.3s;
+}
+.on .card {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.9s ease, translate 1.1s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.on .rule { transition: scale 0.6s cubic-bezier(0.6, 0, 0.2, 1); }
+.on .ruleT, .on .ruleB, .on .ruleL, .on .ruleR { scale: 1 1; }
+.on .ruleT { transition-delay: 0.25s; }
+.on .ruleR { transition-delay: 0.4s; }
+.on .ruleB { transition-delay: 0.55s; }
+.on .ruleL { transition-delay: 0.7s; }
+
+/* ---------- the painting beside the card (wanderer.webp, 784×1131) ----------
+   Only where there's room for it; it inks in from the top, and its foot fades
+   into the paper. */
+.art { display: none; }
+@media (min-width: 1200px) {
+  .inner {
+    max-width: 96rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 18vw, 20rem);
+    column-gap: clamp(2.5rem, 4vw, 4.5rem);
+    align-items: center;
+  }
+  .art { display: block; pointer-events: none; }
+}
+.art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition: clip-path 0.4s ease, opacity 0.4s ease;
+}
+.on .art img {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transition: clip-path 1.8s cubic-bezier(0.5, 0, 0.2, 1) 0.5s, opacity 1s ease 0.5s;
+}
+
+@media (max-width: 900px) {
+  .card { grid-template-columns: 1fr; }
+  .divider { display: none; }
+}
+@media (max-width: 520px) {
+  .row { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .art img, .rule, .roll > span, .arrow { transition: none !important; }
+  .card { opacity: 1; translate: none; }
+  .rule { scale: 1 1; }
+  .sketchBox { clip-path: none !important; transition: none !important; }
+  .sketch path { stroke-dashoffset: 0; transition: none !important; }
+  .art img { clip-path: none; opacity: 1; }
+}
+
+/* the spoken status area takes no room while it's empty */
+.live:empty { margin-top: -1.25rem; }
+/* the mono font draws ↗ small: bring it up to the → beside it */
+.book .arrow { font-family: var(--font-body), system-ui, sans-serif; font-size: 15px; line-height: 1; }

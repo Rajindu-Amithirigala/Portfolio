@@ -137,16 +137,16 @@ const PROJECTS: Project[] = [
   {
     piece: "root",
     side: "l",
-    kind: "Desktop app · Personal finance",
-    year: "2025",
-    title: "CashEase",
-    desc: "A small weekly cash manager: log what you spend, watch what's left update as you go, and get a warning before it runs out. Charts break the spending down, and everything stays on your own machine. No accounts, no cloud.",
-    tags: ["Python", "Tkinter", "Pandas", "Pillow"],
+    kind: "Website · My startup",
+    year: "2026",
+    title: "EMRA",
+    desc: "The home of EMRA, the creative technology studio I founded, working across graphic design, video, web and AI. A bold, type-led landing page with Lenis smooth scrolling, liquid \"goo\" navigation and buttons, sheet-style section transitions and a strip of the events we've worked with, plus a Cal.com booking flow built in so clients can book a call without leaving the page.",
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     link: {
-      href: `${GH}/CashEase-Cash_Management_Application`,
+      href: `${GH}/EMRA`,
       label: "View on GitHub",
     },
-    shot: "/shots/cashease.webp",
+    shot: "/shots/emra.webp",
     scenes: [
       { scene: "pavilions", width: "66%", left: "-46%", bottom: "-2.5rem" },
       { scene: "heron", width: "72%", right: "-40%", top: "calc(100% - 15rem)" },
@@ -334,13 +334,13 @@ const pathAt = (p: FlightPath, v: Float32Array, y: number) => {
   return v[j] + (v[k] - v[j]) * (f - j);
 };
 
-/** where the bird perches on the heading, and where it lands on the last card (section coordinates) */
+/** where the bird perches on the heading, and where it lands at the end (section coordinates) */
 function birdEnds(sec: HTMLElement, perch: HTMLElement, landing: HTMLElement | null, bw: number) {
   const r = sec.getBoundingClientRect();
   // on the heading: at the end of the title, on top of the letters
   const t = perch.getBoundingClientRect();
   const p0 = { x: t.right - r.left - bw * 0.03, y: t.top - r.top + t.height * 0.12 };
-  // on the last card: towards its right end, on the top edge
+  // on the landing card: towards its right end, on the top edge
   const c = landing?.getBoundingClientRect();
   const p1 = c ? { x: c.left - r.left + c.width * 0.72, y: c.top - r.top } : p0;
   return { p0, p1 };
@@ -402,7 +402,7 @@ function moveBird(
  * the wood from where it joins the tree, and the project's card frames itself
  * on the other side. Sides alternate down the page.
  */
-export default function Projects() {
+export default function Projects({ children }: { children?: React.ReactNode }) {
   const section = useRef<HTMLElement>(null);
   const title = useRef<HTMLSpanElement>(null);
   const bird = useRef<HTMLDivElement>(null);
@@ -436,7 +436,12 @@ export default function Projects() {
     const sec = section.current,
       perch = title.current,
       bd = bird.current;
-    const landing = els[els.length - 1]?.querySelector<HTMLElement>(`.${styles.card}`) ?? null;
+    // it lands on whatever is marked data-bird-landing (the Other projects card, passed in
+    // as children); without one, on the last project's card
+    const landing =
+      sec?.querySelector<HTMLElement>("[data-bird-landing]") ??
+      els[els.length - 1]?.querySelector<HTMLElement>(`.${styles.card}`) ??
+      null;
     const birdState: BirdState = { x: -1, facing: 1, flying: false };
     // everything the bird keeps clear of: the branches' and scenes' ink, the cards, the intro
     const obstacles: Obstacle[] = [
@@ -450,6 +455,9 @@ export default function Projects() {
         scenes[i].map((sc, j) => ({ el: scv[i]?.[j], pad: 6, mask: () => sc?.mask() ?? null })),
       ),
       ...els.map((el) => ({ el: el?.querySelector(`.${styles.card}`), pad: 22 })),
+      ...(landing && !landing.classList.contains(styles.card) ? [{ el: landing, pad: 22 }] : []),
+      // anything else passed in that it should fly round (the scenes by the Other projects card)
+      ...Array.from(sec?.querySelectorAll("[data-bird-obstacle]") ?? [], (el) => ({ el, pad: 6 })),
       ...Array.from(sec?.querySelectorAll("header p") ?? [], (el) => ({ el, pad: 10 })),
     ];
     let path: FlightPath | null = null,
@@ -473,12 +481,12 @@ export default function Projects() {
         const r = el.getBoundingClientRect();
         if (r.top > vh * 1.1 || r.bottom < -vh * 0.1) return; // off screen: leave it as it is
         // 0 as the passage's top enters at the bottom, 1 once it's well up the screen
-        const p = clamp01((vh - r.top) / (vh * 0.65 + r.height * 0.3));
+        const p = clamp01((vh * 1.05 - r.top) / (vh * 0.45 + r.height * 0.2));
         branches[i]?.draw(p * 1.05);
         // the scenes sketch themselves in once the card has framed itself
-        const q = clamp01((p - 0.42) / 0.5) * 1.05;
+        const q = clamp01((p - 0.25) / 0.45) * 1.05;
         scenes[i].forEach((sc) => sc?.draw(q));
-        if (p > 0.42) el.classList.add(styles.on);
+        if (p > 0.25) el.classList.add(styles.on);
         else if (p < 0.12) el.classList.remove(styles.on); // reset below the fold, so it replays
       });
     };
@@ -505,7 +513,7 @@ export default function Projects() {
 
   return (
     <section ref={section} id="projects" className={styles.projects} aria-labelledby="projects-title">
-      {/* a small ink bird: perched on the heading, flies down with you, lands on the last card */}
+      {/* a small ink bird: perched on the heading, flies down with you, lands on the Other projects card */}
       <div ref={bird} className={styles.bird} aria-hidden>
         <span className={styles.birdBody}>
           {/* wings for flight, brushed like the painting: the far one behind, the near one in front */}
@@ -525,7 +533,6 @@ export default function Projects() {
         </span>
       </div>
       <header className={styles.head}>
-        <p className={styles.eyebrow}>Projects</p>
         <h2 id="projects-title" className={styles.title}>
           <span ref={title}>Things I&apos;ve built</span>
         </h2>
@@ -588,7 +595,7 @@ export default function Projects() {
                     <div className={styles.screen}>
                       {p.shot ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img className={styles.shot} src={p.shot} alt={`Screenshot of ${p.title}`} />
+                        <img className={styles.shot} src={p.shot} alt={`Screenshot of ${p.title}`} decoding="async" />
                       ) : (
                         <span className={styles.screenName} aria-hidden>
                           {p.title}
@@ -625,6 +632,7 @@ export default function Projects() {
           </article>
         );
       })}
+      {children}
     </section>
   );
 }

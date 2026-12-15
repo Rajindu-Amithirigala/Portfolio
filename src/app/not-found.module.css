@@ -33,6 +33,7 @@
 .note { margin: 1.2rem 0 0; font-size: 17px; line-height: 1.6; color: #3a3631; }
 /* the nav's Download CV button */
 .home {
+  font-family: var(--font-label), ui-monospace, monospace;
   display: inline-flex;
   align-items: center;
   gap: 10px;

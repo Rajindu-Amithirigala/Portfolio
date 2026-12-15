@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { veilTo } from "./PageVeil";
 
+/** wheel speed everywhere else: the whole page has a heavy, weighted glide */
+const BASE_DRAG = 0.6;
 /** wheel speed while About is still spilling in */
 const SPILL_DRAG = 0.35;
 /** wheel speed at the heaviest point once About is fully drawn (panel centred on screen) */
@@ -23,14 +26,37 @@ const smoothstep = (a: number, b: number, x: number) => {
 function drag(): number {
   const state = document.documentElement.dataset.about;
   if (state === "spilling") return SPILL_DRAG;
-  if (state !== "ready") return 1;
+  if (state !== "ready") return BASE_DRAG;
   const panel = document.querySelector<HTMLElement>("[data-scroll-brake]");
-  if (!panel) return 1;
+  if (!panel) return BASE_DRAG;
   const r = panel.getBoundingClientRect();
   const vh = window.innerHeight;
   const off = Math.abs(r.top + r.height / 2 - vh / 2) / vh; // 0 = centred
   const near = 1 - smoothstep(0.08, 0.55, off);
-  return 1 - (1 - READY_DRAG) * near;
+  return BASE_DRAG - (BASE_DRAG - READY_DRAG) * near;
+}
+
+/**
+ * Where a link to this element should leave the page (a scroll position).
+ * Most sections land with their top at the top of the screen. About lands a
+ * little higher: its panel centred (where the scroll settles anyway) and with
+ * Education still below the screen, so the bloom stays on the flower instead
+ * of having already fallen to Education's pond.
+ */
+function landing(target: HTMLElement | null): number {
+  if (!target) return 0;
+  const top = target.getBoundingClientRect().top + window.scrollY;
+  if (target.id !== "about") return top;
+  const vh = window.innerHeight;
+  const panel = target.querySelector<HTMLElement>("[data-scroll-brake]");
+  let y = top;
+  if (panel) {
+    const r = panel.getBoundingClientRect();
+    y = r.top + window.scrollY + r.height / 2 - vh / 2;
+  }
+  const edu = document.getElementById("education");
+  if (edu) y = Math.min(y, edu.getBoundingClientRect().top + window.scrollY - vh * 1.02);
+  return Math.max(0, y);
 }
 
 /** Eased, inertial page scrolling (Lenis). Off for reduced motion. */
@@ -39,10 +65,11 @@ export default function SmoothScroll() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({
       autoRaf: true,
-      lerp: 0.11, // lower = heavier glide
+      lerp: 0.075, // lower = heavier glide
       wheelMultiplier: 0.95,
       virtualScroll: (data) => {
         if (document.documentElement.dataset.preload !== undefined) return false; // the intro is up
+        if (document.documentElement.dataset.veil !== undefined) return false; // mid-jump under the mist
         const k = drag();
         data.deltaY *= k;
         data.deltaX *= k;
@@ -50,8 +77,9 @@ export default function SmoothScroll() {
       },
     });
 
-    // in-page links (#about, #top...) glide there slowly instead of rushing: an
-    // ease-in-out whose length grows with the distance, from ~1.4s up to ~3.4s
+    // in-page links (#about, #top...): a short hop glides there; anything further
+    // is covered by the hero's mist (PageVeil), jumped under cover, then revealed,
+    // so it never scrolls through every section on the way
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -61,9 +89,10 @@ export default function SmoothScroll() {
       const target = hash === "#" || hash === "#top" ? 0 : document.querySelector<HTMLElement>(hash);
       if (target === null) return;
       e.preventDefault();
-      const y = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY;
+      const y = target === 0 ? 0 : landing(target);
       const screens = Math.abs(y - window.scrollY) / window.innerHeight;
-      lenis.scrollTo(target, { duration: Math.min(3.4, 1.4 + screens * 0.12), easing: ease, force: true });
+      if (screens > 1.2 && veilTo(() => lenis.scrollTo(target === 0 ? 0 : landing(target), { immediate: true, force: true }))) return;
+      lenis.scrollTo(y, { duration: Math.min(1.6, 0.9 + screens * 0.3), easing: ease, force: true });
     };
     document.addEventListener("click", onClick);
     return () => {

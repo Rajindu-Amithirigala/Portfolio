@@ -1,0 +1,26 @@
+/* the page veil: HeroStage's haze and mist in a fixed layer over everything,
+   for nav jumps. --t covers (0..1), --out clears (0..1); both set from JS. */
+.veil {
+  --t: 0;
+  --out: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 150; /* over the page and the nav, under the preloader */
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+.active {
+  visibility: visible;
+  pointer-events: auto; /* nothing underneath takes clicks mid-jump */
+}
+
+/* in the hero the solid haze stays (it becomes the about background); here it
+   thins away with the mist to show the section underneath */
+.fog {
+  opacity: calc(1 - var(--out));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil { display: none; }
+}

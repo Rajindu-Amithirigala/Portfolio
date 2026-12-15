@@ -10,25 +10,27 @@ const SCHOOLS = [
     dates: "Aug 2016 – May 2024",
     title: "GCE Ordinary Level",
     place: "Carey College, Colombo",
-    points: ["7 As and 2 Bs."],
+    about:
+      "Eight years at Carey College, finishing the GCE Ordinary Level examinations with 7 A passes and 2 B passes.",
+    logo: { src: "/logos/carey.webp", alt: "Carey College Colombo crest", w: 160, h: 160, size: 56 },
   },
   {
     step: "2024",
     dates: "Sep 2024 – Sep 2025",
     title: "Foundation Certificate in Computing",
     place: "Informatics Institute of Technology (IIT), Colombo",
-    points: ["Completed with a Distinction."],
+    about:
+      "A year-long programme laying the groundwork for university-level computing, completed with a Distinction and leading straight into the BEng at IIT.",
+    logo: { src: "/logos/iit.webp", alt: "Informatics Institute of Technology logo", w: 384, h: 160, size: 46 },
   },
   {
     step: "2025",
     dates: "Sep 2025 – May 2029 (expected)",
     title: "BEng (Hons) Software Engineering",
     place: "University of Westminster, via IIT, Colombo",
-    points: [
-      "Year 1 average: 82%.",
-      "Year 2: Object Oriented Programming, Database Systems, and Software Engineering Principles and Practice.",
-      "Agile team project: project manager of YarnOS, a computer-vision quality control and operating system for apparel factories (in progress).",
-    ],
+    about:
+      "Coursework spans Data Structures and Algorithms, Object Oriented Programming, Practical Machine Learning, Database Systems, and Software Engineering Principles and Practice. Beyond the classroom, represents IIT as a member of its rugby team.",
+    logo: { src: "/logos/westminster.webp", alt: "University of Westminster logo", w: 508, h: 120, size: 30 },
   },
 ];
 
@@ -143,7 +145,6 @@ export default function Education() {
     <section ref={section} id="education" className={styles.education} aria-labelledby="education-title">
       <div className={styles.inner}>
         <div className={styles.lead}>
-          <p className={styles.eyebrow}>Education</p>
           <h2 className={styles.title} id="education-title">
             Learning the craft
           </h2>
@@ -193,11 +194,17 @@ export default function Education() {
               <p className={styles.dates}>{s.dates}</p>
               <h3 className={styles.itemTitle}>{s.title}</h3>
               <p className={styles.place}>{s.place}</p>
-              <ul className={styles.points}>
-                {s.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={s.logo.src}
+                alt={s.logo.alt}
+                width={s.logo.w}
+                height={s.logo.h}
+                loading="lazy"
+                className={styles.logo}
+                style={{ height: s.logo.size }}
+              />
+              <p className={styles.points}>{s.about}</p>
             </li>
           ))}
         </ul>
