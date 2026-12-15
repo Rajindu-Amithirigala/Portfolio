@@ -14,9 +14,11 @@
   transition: padding 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
   font-family: var(--font-body), system-ui, sans-serif;
   color: #0b0b0c;
-  animation: fadeDown 1s 1.4s both;
+  animation: fadeDown 1s 1.4s backwards;
 }
-/* opacity only: animating transform here would trap the fixed menu inside the header */
+/* opacity only: animating transform here would trap the fixed menu inside the header.
+   "backwards", not "both": an opacity animation still held after it ends walls the
+   header off, so the pill's backdrop blur would only see the header, not the page */
 @keyframes fadeDown {
   from {
     opacity: 0;

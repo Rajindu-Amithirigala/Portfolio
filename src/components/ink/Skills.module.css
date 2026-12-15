@@ -107,7 +107,7 @@
   left: calc(-60 / 792 * 100%); /* the roller is wider than the paper: its end caps stick out */
   width: calc(908 / 792 * 100%);
   aspect-ratio: 908 / 92;
-  background: url("/ink/scroll-roller.webp") center / 100% 100% no-repeat;
+  background: url("/ink/skills-roller.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 0.9cqh 1.2cqh rgba(40, 35, 30, 0.22));
   will-change: top;
 }
