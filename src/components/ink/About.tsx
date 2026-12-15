@@ -179,14 +179,7 @@ export default function About() {
             />
           </span>
         </div>
-        <h2 className={styles.heading}>
-          {/* portrait set into the first line, its foot on the baseline */}
-          <span className={styles.portrait}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ink/portrait.webp" alt="Portrait of Rajindu Amithirigala" width={400} height={500} />
-          </span>
-          Building things that work, and feel right.
-        </h2>
+        <h2 className={styles.heading}>Building things that work, and feel right.</h2>
         <span className={styles.rule} aria-hidden />
         <p className={styles.text}>
           I&apos;m a second-year Software Engineering student at the University of Westminster (IIT) in Colombo. Most of

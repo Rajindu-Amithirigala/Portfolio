@@ -49,53 +49,6 @@
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-/* small inline portrait before the first word, like a drop-in photo */
-.portrait {
-  display: inline-block;
-  vertical-align: baseline; /* bottom of the box sits on the first line's baseline */
-  height: 2.3em;
-  aspect-ratio: 4 / 5;
-  margin-right: 0.28em;
-  overflow: hidden;
-  /* the box: warm paper with an ink bloom behind the head (public/ink/portrait-bg.webp) */
-  background: #e9e6e0 url("/ink/portrait-bg.webp") center / cover no-repeat;
-  box-shadow: inset 0 0 0 1px rgba(30, 28, 26, 0.08);
-}
-.portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* develops like ink: starts washed out and soft, settles to full contrast */
-  scale: 10.13;
-  filter: contrast(0.6) brightness(1.25) blur(3px);
-}
-/* a tiny vermilion seal in the corner, echoing the tie, like the stamp on an ink painting */
-.portrait { position: relative; }
-.portrait::after {
-  content: "";
-  position: absolute;
-  right: 7%;
-  bottom: 5%;
-  width: 0.16em;
-  height: 0.16em;
-  border-radius: 1px;
-  background: #9e3226;
-  box-shadow: 0 0 0 0.03em rgba(158, 50, 38, 0.25);
-  opacity: 0;
-  scale: 1.6;
-}
-.shown .portrait::after {
-  opacity: 0.9;
-  scale: 1;
-  transition: opacity 0.6s ease 2.4s, scale 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2.4s;
-}
-.shown .portrait img {
-  scale: 1;
-  filter: contrast(1) brightness(1) blur(0);
-  transition: scale 2.2s cubic-bezier(0.2, 0.7, 0.1, 1) 1.05s, filter 1.8s ease 1.05s;
-}
-
 .rule {
   display: block;
   max-width: 26rem;
@@ -145,7 +98,7 @@
 .text {
   max-width: min(var(--text-max, 100%), calc(100% - var(--text-reserve)));
 }
-.heading { --text-max: 16em; } /* a little wider, for the portrait */
+.heading { --text-max: 16em; }
 .text { --text-max: 34rem; }
 .flower {
   position: absolute;
@@ -204,10 +157,9 @@
   .heading, .text { max-width: none; }
   .flower { position: relative; right: auto; bottom: auto; order: 10; align-self: flex-end; height: 16.5rem; margin: 1.5rem 2rem -4rem 0; }
   .panel { padding: 4rem 1.75rem; min-height: 0; }
-  .portrait { height: 2.6em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shown .heading, .shown .text, .shown .rule, .shown .flower, .shown .portrait img, .shown .portrait::after { transition: none; }
+  .shown .heading, .shown .text, .shown .rule, .shown .flower { transition: none; }
   .flowerSway { animation: none; }
 }
