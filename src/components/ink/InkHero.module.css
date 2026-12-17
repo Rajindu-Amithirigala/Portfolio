@@ -38,6 +38,9 @@
   transition: opacity 2s ease, scale 2.8s cubic-bezier(0.2, 0.7, 0.1, 1), filter 2s ease;
 }
 .ready .layer { opacity: 1; scale: 1; filter: none; }
+/* the parallax layers move every frame the pointer does: each gets its own
+   compositor layer, so moving it never repaints the painting */
+.layer, .title, .branchWrap { will-change: translate; }
 .fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .far { z-index: 1; translate: calc(var(--mx) * -10px) calc(var(--my) * -6px); transition-delay: 0.1s; }
@@ -211,6 +214,12 @@
   .name { font-size: 15.5vw; }
   .nameLast { font-size: 12.5vw; }
   .layer { width: max(calc(150vw + 120px), 160svh); left: 40%; }
+}
+
+/* phones: the turbulence that roughens the letter edges is drawn on the CPU,
+   so it is left out there; the soft blur alone keeps the ink look */
+@media (hover: none) and (pointer: coarse) {
+  .nameInk { filter: blur(0.4px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

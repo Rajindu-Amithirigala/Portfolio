@@ -35,18 +35,34 @@ declare global {
 
 export default function HeroStage({ children }: { children: React.ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const clouds = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = stage.current;
-    if (!el) return;
+    const sc = scene.current;
+    const cl = clouds.current;
+    if (!el || !sc || !cl) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastT = -1,
+      lastOut = -1;
     let raf = 0;
     const update = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const run = r.height - window.innerHeight;
       const p = run > 0 ? clamp01(-r.top / run) : 0;
-      el.style.setProperty("--t", ease(clamp01(p / COVERED_AT)).toFixed(4));
-      el.style.setProperty("--out", ease(clamp01((p - CLEAR_FROM) / (1 - CLEAR_FROM))).toFixed(4));
+      const t = ease(clamp01(p / COVERED_AT));
+      const out = ease(clamp01((p - CLEAR_FROM) / (1 - CLEAR_FROM)));
+      // written only when they change, and only on the elements that use them:
+      // a variable set on the stage would restyle the whole hero on every scroll frame
+      if (t !== lastT || out !== lastOut) {
+        lastT = t;
+        lastOut = out;
+        cl.style.setProperty("--t", t.toFixed(4));
+        cl.style.setProperty("--out", out.toFixed(4));
+        if (!reduce) sc.style.scale = (1 + t * 0.04).toFixed(5);
+      }
       const covered = p >= COVERED_AT - 0.015;
       if (covered !== window.__heroCovered) {
         window.__heroCovered = covered;
@@ -69,9 +85,11 @@ export default function HeroStage({ children }: { children: React.ReactNode }) {
   return (
     <div ref={stage} className={styles.stage} data-hero-stage>
       <div className={styles.pin}>
-        <div className={styles.scene}>{children}</div>
+        <div ref={scene} className={styles.scene}>
+          {children}
+        </div>
 
-        <div className={styles.clouds} aria-hidden>
+        <div ref={clouds} className={styles.clouds} aria-hidden>
           <div className={styles.fog} />
           <div className={`${styles.mist} ${styles.mistFar}`}>
             <div className={styles.drift} />

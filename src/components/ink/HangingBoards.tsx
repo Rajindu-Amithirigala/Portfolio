@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { onScreen } from "./onScreen";
+import { isTouch } from "./touch";
 import styles from "./HangingBoards.module.css";
 
 /*
@@ -48,7 +49,22 @@ export default function HangingBoards() {
       p.y = e.clientY;
       p.t = now;
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
+    // no cursor to brush the tags with on a phone
+    const touch = isTouch();
+    if (!touch) window.addEventListener("pointermove", onMove, { passive: true });
+
+    // pendulum lengths, measured once and again on resize (reading them every
+    // frame, right after moving the tags, would force a layout each frame)
+    const lens = TAGS.map(() => 120);
+    const measure = () =>
+      TAGS.forEach((_, i) => {
+        const el = refs.current[i];
+        const card = cards.current[i];
+        if (el && card) lens[i] = el.offsetHeight + card.offsetHeight / 2 || 120;
+      });
+    measure();
+    const ro = new ResizeObserver(measure);
+    refs.current.forEach((el) => el && ro.observe(el));
 
     // wind: two slow swells plus an occasional gust that comes and goes
     const gustEnv = (t: number) => Math.max(0, Math.sin(t / 5200)) ** 6;
@@ -95,16 +111,19 @@ export default function HangingBoards() {
         const el = refs.current[i];
         const card = cards.current[i];
         if (!el || !card) return;
-        const len = el.offsetHeight + card.offsetHeight / 2 || 120;
+        const len = lens[i];
         let acc =
           -(2600 / len) * Math.sin(s.a + b) - // gravity acts in the world, not the branch's frame
           0.9 * s.v - // light damping so they keep moving
           1.0 * bAcc + // inertia: the tag lags behind the branch
           2.2 * wind(now, i);
         // brushing a tag with the cursor pushes it the way the cursor moves
-        const r = card.getBoundingClientRect();
-        if (p.x > r.left - 12 && p.x < r.right + 12 && p.y > r.top - 12 && p.y < r.bottom + 12) {
-          acc += Math.max(-90, Math.min(90, p.vx * 3.5));
+        // (only looked for while the cursor is actually moving)
+        if (!touch && now - p.t < 150) {
+          const r = card.getBoundingClientRect();
+          if (p.x > r.left - 12 && p.x < r.right + 12 && p.y > r.top - 12 && p.y < r.bottom + 12) {
+            acc += Math.max(-90, Math.min(90, p.vx * 3.5));
+          }
         }
         s.v += acc * dt;
         s.a += s.v * dt;
@@ -117,6 +136,7 @@ export default function HangingBoards() {
     if (!reduce) raf = requestAnimationFrame(loop);
     return () => {
       seen?.stop();
+      ro.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
     };

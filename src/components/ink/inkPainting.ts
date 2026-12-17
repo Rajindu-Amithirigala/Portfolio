@@ -11,7 +11,31 @@ const INK: [number, number, number] = [28, 26, 24];
 
 export type InkMask = { cell: number; w: number; h: number; cols: number; rows: number; on: Uint8Array };
 
-type Painting = { w: number; h: number; ink: Float32Array; arr: Float32Array; front: Float32Array };
+type Painting = {
+  w: number;
+  h: number;
+  ink: Float32Array;
+  arr: Float32Array;
+  front: Float32Array;
+  /** the inked pixels only, ordered by when they get drawn */
+  order: Uint32Array;
+  /** arr of each pixel in `order` (same order), for binary search */
+  when: Float32Array;
+  /** the longest soak-in of any pixel */
+  maxFront: number;
+};
+
+/** first position in the sorted `when` whose value is >= v */
+function lowerBound(when: Float32Array, v: number) {
+  let lo = 0,
+    hi = when.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (when[mid] < v) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
 
 async function loadPainting(src: string): Promise<Painting | null> {
   const img = new Image();
@@ -28,12 +52,24 @@ async function loadPainting(src: string): Promise<Painting | null> {
   const ink = new Float32Array(n),
     arr = new Float32Array(n),
     front = new Float32Array(n);
+  let inked = 0,
+    maxFront = 0;
   for (let i = 0; i < n; i++) {
     ink[i] = d[i * 4] / 255;
     arr[i] = d[i * 4 + 1] / 255;
     front[i] = Math.max(0.01, d[i * 4 + 2] / 510);
+    if (ink[i] > 0) {
+      inked++;
+      if (front[i] > maxFront) maxFront = front[i];
+    }
   }
-  return { w: c.width, h: c.height, ink, arr, front };
+  const idx: number[] = new Array(inked);
+  for (let i = 0, j = 0; i < n; i++) if (ink[i] > 0) idx[j++] = i;
+  idx.sort((a, b) => arr[a] - arr[b]);
+  const order = Uint32Array.from(idx);
+  const when = new Float32Array(inked);
+  for (let j = 0; j < inked; j++) when[j] = arr[order[j]];
+  return { w: c.width, h: c.height, ink, arr, front, order, when, maxFront };
 }
 
 /**
@@ -52,16 +88,21 @@ export function inkCanvas(cv: HTMLCanvasElement, src: string, color: [number, nu
 
   const paint = () => {
     if (!pic || !out || !ctx || Math.abs(want - drawn) < 0.002) return;
-    drawn = want;
-    const { ink, arr, front } = pic,
+    const { ink, arr, front, order, when, maxFront } = pic,
       px = out.data,
       t = want;
-    for (let i = 0, n = ink.length; i < n; i++) {
-      let a = 0;
-      if (ink[i] > 0) {
-        const k = (t - arr[i]) / front[i];
-        a = k <= 0 ? 0 : k >= 1 ? ink[i] : ink[i] * k * k * (3 - 2 * k);
-      }
+    // Only pixels mid-stroke at either the old or the new progress can change:
+    // anything drawn later than both is still blank, anything finished before
+    // both is still full. The pixels are sorted by when they start, so that is
+    // one slice of the list (the whole list on the first paint).
+    const from = drawn < 0 ? 0 : lowerBound(when, Math.min(t, drawn) - maxFront);
+    const to = drawn < 0 ? order.length : lowerBound(when, Math.max(t, drawn) + 1e-6);
+    drawn = want;
+    if (from >= to) return;
+    for (let j = from; j < to; j++) {
+      const i = order[j];
+      const k = (t - arr[i]) / front[i];
+      const a = k <= 0 ? 0 : k >= 1 ? ink[i] : ink[i] * k * k * (3 - 2 * k);
       px[i * 4 + 3] = a * 255;
     }
     ctx.putImageData(out, 0, 0);

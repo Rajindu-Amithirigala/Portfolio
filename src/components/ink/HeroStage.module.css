@@ -1,7 +1,5 @@
 /* the runway: 100svh of pinned hero plus the scroll it takes to cover it */
 .stage {
-  --t: 0; /* eased cover progress, 0..1, set from JS */
-  --out: 0; /* eased clear-out of the mist after the cover, 0..1 */
   position: relative;
   height: 220svh;
   background: #efede8;
@@ -15,15 +13,17 @@
 }
 
 /* the hero drifts a touch closer as the mist comes over it (growing, never
-   shrinking, so its edges never show through the thin mist) */
+   shrinking, so its edges never show through the thin mist): its scale is
+   set from JS, 1 + 4% of the cover */
 .scene {
   height: 100%;
-  scale: calc(1 + var(--t) * 0.04);
   transform-origin: 50% 30%;
   will-change: scale;
 }
 
 .clouds {
+  --t: 0; /* eased cover progress, 0..1, set from JS */
+  --out: 0; /* eased clear-out of the mist after the cover, 0..1 */
   position: absolute;
   inset: 0;
   z-index: 40; /* over the hero, under the nav */

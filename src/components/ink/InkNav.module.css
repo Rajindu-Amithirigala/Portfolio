@@ -290,6 +290,16 @@ a:hover .roll > span {
     transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
+/* phones: a backdrop blur re-blurs everything behind the bar on every scroll
+   frame; a near-solid bar looks the same at that size and costs nothing */
+@media (hover: none) and (pointer: coarse) {
+  .compact .nav {
+    background: rgba(243, 241, 236, 0.95);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .overlay,
   .isOpen .overlay,

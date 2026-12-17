@@ -27,16 +27,23 @@ export default function InkHero() {
     const onMove = (e: PointerEvent) => {
       target.x = (e.clientX / window.innerWidth) * 2 - 1;
       target.y = (e.clientY / window.innerHeight) * 2 - 1;
+      wake();
     };
     const onLeave = () => {
       target.x = 0;
       target.y = 0;
+      wake();
     };
-    // tilt phones a little too
+    // tilt phones a little too. Sensors jitter constantly, so tilt is rounded
+    // to steps: a phone held still leaves the layers (and the loop) at rest.
     const onTilt = (e: DeviceOrientationEvent) => {
       if (e.gamma == null || e.beta == null) return;
-      target.x = Math.max(-1, Math.min(1, e.gamma / 25));
-      target.y = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
+      const x = Math.round(Math.max(-1, Math.min(1, e.gamma / 25)) * 40) / 40;
+      const y = Math.round(Math.max(-1, Math.min(1, (e.beta - 45) / 25)) * 40) / 40;
+      if (x === target.x && y === target.y) return;
+      target.x = x;
+      target.y = y;
+      wake();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
@@ -45,18 +52,25 @@ export default function InkHero() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     const seen = onScreen(el); // no parallax work while the hero is scrolled away
+    // runs only while the layers are still easing towards the pointer, then sleeps
+    // until the pointer or the phone moves again
     const loop = () => {
-      if (!seen.visible) {
-        raf = requestAnimationFrame(loop);
-        return;
-      }
+      raf = 0;
+      if (!seen.visible) return;
       cur.x += (target.x - cur.x) * 0.06;
       cur.y += (target.y - cur.y) * 0.06;
+      const settled = Math.abs(target.x - cur.x) < 0.001 && Math.abs(target.y - cur.y) < 0.001;
+      if (settled) {
+        cur.x = target.x;
+        cur.y = target.y;
+      }
       el.style.setProperty("--mx", cur.x.toFixed(4));
       el.style.setProperty("--my", cur.y.toFixed(4));
-      raf = requestAnimationFrame(loop);
+      if (!settled) raf = requestAnimationFrame(loop);
     };
-    if (!reduce) raf = requestAnimationFrame(loop);
+    function wake() {
+      if (!reduce && !raf) raf = requestAnimationFrame(loop);
+    }
     return () => {
       seen.stop();
       unwait();

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { onScreen } from "./onScreen";
+import { isTouch } from "./touch";
 import styles from "./Petals.module.css";
 
 const COUNT = 16;
@@ -13,14 +14,18 @@ export default function Petals() {
   useEffect(() => {
     const root = box.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const els = Array.from(root.children) as HTMLSpanElement[];
+    const touch = isTouch();
+    const all = Array.from(root.children) as HTMLSpanElement[];
+    // half as many on a phone; the rest stay hidden
+    const els = touch ? all.filter((_, i) => i % 2 === 0) : all;
+    if (touch) all.forEach((el, i) => i % 2 && (el.style.display = "none"));
     const m = { x: -1e4, y: -1e4 };
     const onMove = (e: PointerEvent) => {
       const r = root.getBoundingClientRect();
       m.x = e.clientX - r.left;
       m.y = e.clientY - r.top;
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
+    if (!touch) window.addEventListener("pointermove", onMove, { passive: true });
 
     const spawn = (first: boolean) => {
       const W = root.clientWidth;
